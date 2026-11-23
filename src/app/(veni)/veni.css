@@ -1,0 +1,780 @@
+/* Veni Bible Study. Everything is scoped to .veni; colors come from tokens
+   (src/features/design/tokens.ts) injected by the layout. Mobile first. */
+
+.veni {
+  min-height: 100dvh;
+  background: var(--v-bg);
+  color: var(--v-text);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+.veni *,
+.veni *::before,
+.veni *::after {
+  box-sizing: border-box;
+}
+.veni button,
+.veni input {
+  font: inherit;
+  color: inherit;
+}
+.veni button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.veni a {
+  color: inherit;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.veni :focus-visible {
+  outline: 2px solid var(--v-accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.veni-muted {
+  color: var(--v-muted);
+}
+
+/* ── Shell ─────────────────────────────────────────────────────────── */
+.veni-content {
+  padding-bottom: calc(var(--v-tab-h) + env(safe-area-inset-bottom));
+}
+
+.veni-nav {
+  position: fixed;
+  z-index: 30;
+  inset: auto 0 0 0;
+  height: calc(var(--v-tab-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--v-surface);
+  border-top: 1px solid var(--v-border);
+}
+.veni-nav ul {
+  display: flex;
+  height: var(--v-tab-h);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.veni-nav li {
+  flex: 1;
+}
+.veni-nav li a {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 0.6875rem;
+  color: var(--v-muted);
+}
+.veni-nav li a[data-active="true"] {
+  color: var(--v-accent);
+  font-weight: 600;
+}
+.veni-brand {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .veni-content {
+    padding-bottom: 0;
+    padding-left: var(--v-rail);
+  }
+  .veni-nav {
+    inset: 0 auto 0 0;
+    width: var(--v-rail);
+    height: auto;
+    padding: 1rem 0.5rem;
+    border-top: 0;
+    border-right: 1px solid var(--v-border);
+  }
+  .veni-nav ul {
+    flex-direction: column;
+    height: auto;
+    gap: 0.25rem;
+  }
+  .veni-nav li {
+    flex: none;
+  }
+  .veni-nav li a {
+    height: 3.5rem;
+    border-radius: var(--v-radius-md);
+  }
+  .veni-nav li a:hover {
+    background: var(--v-bg);
+  }
+  .veni-brand {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+    font-weight: 700;
+  }
+  .veni-brand-mark {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--v-radius-sm);
+    background: var(--v-accent);
+    color: var(--v-accent-text);
+  }
+  .veni-brand-text {
+    display: none;
+  }
+}
+@media (min-width: 1280px) {
+  .veni-content {
+    padding-left: var(--v-rail-wide);
+  }
+  .veni-nav {
+    width: var(--v-rail-wide);
+    padding: 1.25rem 0.75rem;
+  }
+  .veni-brand {
+    justify-content: flex-start;
+    padding: 0 0.5rem;
+  }
+  .veni-brand-text {
+    display: inline;
+  }
+  .veni-nav li a {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 0.875rem;
+    padding: 0 1rem;
+    font-size: 0.9375rem;
+  }
+}
+
+/* ── Shared bits ───────────────────────────────────────────────────── */
+.veni-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: calc(1rem + env(safe-area-inset-top)) 1rem 3rem;
+  display: grid;
+  gap: 1.75rem;
+}
+.veni-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.veni-page-head h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.veni-page-head p {
+  margin: 0.25rem 0 0;
+}
+.veni-eyebrow {
+  margin: 0 0 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+}
+.veni-subhead {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.veni-icon-btn,
+.veni-icon-spacer {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 999px;
+}
+.veni-icon-btn:active {
+  background: var(--v-selection);
+}
+.veni-chip {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--v-border);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.veni-seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--v-border);
+  border-radius: 999px;
+  background: var(--v-surface);
+}
+.veni-seg button {
+  min-width: 2.75rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--v-muted);
+}
+.veni-seg button[aria-pressed="true"] {
+  background: var(--v-accent);
+  color: var(--v-accent-text);
+}
+.veni-seg-wide {
+  display: flex;
+}
+.veni-seg-wide button {
+  flex: 1;
+  min-height: 2.75rem;
+}
+
+/* ── Home ──────────────────────────────────────────────────────────── */
+.veni-continue {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--v-radius-lg);
+  background: var(--v-accent);
+  color: var(--v-accent-text);
+}
+.veni-continue small {
+  display: block;
+  opacity: 0.85;
+  font-size: 0.8125rem;
+}
+.veni-continue strong {
+  font-size: 1.25rem;
+}
+.veni-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.veni-cards a {
+  display: grid;
+  gap: 0.25rem;
+  min-height: 4.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+}
+.veni-cards span {
+  font-size: 0.8125rem;
+  color: var(--v-muted);
+}
+.veni-bookmarks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+}
+.veni-bookmarks li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.veni-bookmarks li + li {
+  border-top: 1px solid var(--v-border);
+}
+.veni-bookmarks a {
+  flex: 1;
+  padding: 0.875rem 1rem;
+  font-weight: 600;
+}
+.veni-bookmarks small {
+  margin-left: 0.5rem;
+  color: var(--v-muted);
+  font-weight: 500;
+}
+.veni-bookmarks button {
+  width: 2.75rem;
+  height: 2.75rem;
+  display: grid;
+  place-items: center;
+  color: var(--v-muted);
+}
+
+@media (hover: hover) {
+  .veni-cards a:hover,
+  .veni-results a:hover,
+  .veni-jump:hover {
+    border-color: var(--v-accent);
+  }
+  .veni-icon-btn:hover {
+    background: var(--v-selection);
+  }
+}
+
+/* ── Reader ────────────────────────────────────────────────────────── */
+.veni-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: calc(0.5rem + env(safe-area-inset-top)) 0.75rem 0.5rem;
+  background: color-mix(in srgb, var(--v-bg) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--v-border);
+}
+.veni-topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.veni-picker-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 1rem;
+}
+.veni-picker-trigger:active {
+  background: var(--v-selection);
+}
+
+.veni-read {
+  --v-font-read: var(--font-veni-serif), Georgia, "Times New Roman", serif;
+  max-width: calc(var(--v-measure) + 2.5rem);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 7rem;
+}
+.veni[data-font="sans"] .veni-read {
+  --v-font-read: var(--font-geist-sans), system-ui, sans-serif;
+}
+.veni-title {
+  margin: 0 0 1.5rem;
+  font-family: var(--v-font-read);
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--v-muted);
+  letter-spacing: 0.01em;
+}
+.veni-title span {
+  color: var(--v-text);
+  font-size: 2rem;
+  letter-spacing: -0.01em;
+}
+.veni-text {
+  font-family: var(--v-font-read);
+  font-size: var(--v-read-size);
+  line-height: 1.7;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+.veni-text h2 {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 0.875em;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+  line-height: 1.3;
+}
+.veni-text h2:first-child {
+  margin-top: 0;
+}
+.veni-text p {
+  margin: 0 0 1em;
+}
+.veni-seg-text {
+  cursor: pointer;
+  border-radius: 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-color 120ms ease-out;
+}
+.veni-seg-text[data-flash] {
+  background: var(--v-highlight);
+}
+.veni-seg-text[data-selected] {
+  background: var(--v-selection);
+}
+.veni-vnum {
+  margin-right: 0.15em;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 0.6em;
+  font-weight: 600;
+  line-height: 0;
+}
+.veni-vnum button {
+  min-width: 1.4em;
+  padding: 0 0.1em;
+  color: var(--v-accent);
+  scroll-margin-top: 6rem;
+}
+.veni-note-dot {
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  margin-left: 0.2em;
+  vertical-align: super;
+  border-radius: 50%;
+  background: var(--v-accent);
+}
+.veni-poetry {
+  margin: 0 0 1em;
+}
+.veni-line {
+  display: block;
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+
+.veni-pagers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: 3rem;
+}
+.veni-pager {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+  font-weight: 600;
+}
+.veni-pager small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--v-muted);
+}
+.veni-pager[data-dir="next"] {
+  grid-column: 2;
+  justify-content: flex-end;
+  text-align: right;
+}
+.veni-credit {
+  margin-top: 2.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--v-muted);
+}
+.veni-credit p {
+  margin: 0 0 0.5rem;
+}
+
+/* Selected-verse actions */
+.veni-actions {
+  position: fixed;
+  z-index: 25;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--v-tab-h) + env(safe-area-inset-bottom));
+  padding: 0.5rem 0.5rem 0.5rem;
+  background: var(--v-surface);
+  border-top: 1px solid var(--v-border);
+  box-shadow: 0 -6px 24px rgb(0 0 0 / 0.08);
+  animation: veni-rise 160ms ease-out;
+}
+.veni-actions-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.veni-actions-row::-webkit-scrollbar {
+  display: none;
+}
+.veni-actions-ref {
+  flex: none;
+  padding: 0 0.75rem 0 0.5rem;
+  font-size: 0.9375rem;
+}
+.veni-actions-row button {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.veni-actions-row button[aria-pressed="true"] {
+  background: var(--v-selection);
+  color: var(--v-accent);
+}
+.veni-actions-row button:active {
+  background: var(--v-selection);
+}
+.veni-note-panel {
+  max-height: 40dvh;
+  overflow-y: auto;
+  margin: 0 0.25rem 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--v-radius-md);
+  background: var(--v-bg);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.veni-note-panel p {
+  margin: 0;
+}
+.veni-note-panel p + p {
+  margin-top: 0.75rem;
+}
+@media (min-width: 768px) {
+  .veni-actions {
+    left: var(--v-rail);
+    bottom: 0;
+    padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+  }
+  .veni-actions-row {
+    max-width: calc(var(--v-measure) + 2.5rem);
+    margin: 0 auto;
+  }
+}
+@media (min-width: 1280px) {
+  .veni-actions {
+    left: var(--v-rail-wide);
+  }
+}
+
+/* ── Sheet (book picker, settings) ─────────────────────────────────── */
+.veni-overlay {
+  position: fixed;
+  z-index: 40;
+  inset: 0;
+  background: rgb(0 0 0 / 0.45);
+  animation: veni-fade 160ms ease-out;
+}
+.veni-sheet {
+  position: fixed;
+  z-index: 41;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 88dvh;
+  border-radius: var(--v-radius-lg) var(--v-radius-lg) 0 0;
+  background: var(--v-bg);
+  color: var(--v-text);
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.2);
+  animation: veni-rise 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.veni-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.5rem 0.25rem;
+  border-bottom: 1px solid var(--v-border);
+}
+.veni-sheet-head h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.veni-sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1rem 1rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+.veni-book-list,
+.veni-chapter-grid {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+.veni-book-list button {
+  display: block;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  text-align: left;
+  border-radius: var(--v-radius-sm);
+}
+.veni-book-list button[aria-current="true"] {
+  color: var(--v-accent);
+  font-weight: 700;
+}
+.veni-book-list button:active,
+.veni-chapter-grid button:active:not(:disabled) {
+  background: var(--v-selection);
+}
+.veni-chapter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+  gap: 0.5rem;
+}
+.veni-chapter-grid button {
+  width: 100%;
+  min-height: 3rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-sm);
+  background: var(--v-surface);
+  font-weight: 600;
+}
+.veni-chapter-grid button[aria-current="true"] {
+  background: var(--v-accent);
+  border-color: var(--v-accent);
+  color: var(--v-accent-text);
+}
+.veni-chapter-grid button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.veni-settings {
+  display: grid;
+  gap: 1.25rem;
+}
+.veni-settings .veni-eyebrow {
+  margin-bottom: 0.5rem;
+}
+
+@media (min-width: 768px) {
+  .veni-sheet {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    width: min(34rem, calc(100vw - 2rem));
+    max-height: min(40rem, 86dvh);
+    border-radius: var(--v-radius-lg);
+    transform: translate(-50%, -50%);
+    animation: veni-pop 160ms ease-out;
+  }
+  .veni-sheet-small {
+    width: min(26rem, calc(100vw - 2rem));
+  }
+}
+
+/* ── Search ────────────────────────────────────────────────────────── */
+.veni-search {
+  display: grid;
+  gap: 1rem;
+}
+.veni-search-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+}
+.veni-search-box:focus-within {
+  border-color: var(--v-accent);
+}
+.veni-search-box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: 1rem; /* 16px+ stops iOS zooming the page on focus */
+}
+.veni-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+.veni-check input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--v-accent);
+}
+.veni-jump {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border: 1px solid var(--v-accent);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+  color: var(--v-accent);
+  font-weight: 600;
+}
+.veni-results {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.veni-results a {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+}
+.veni-results span {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+.veni-results mark {
+  background: var(--v-highlight);
+  color: inherit;
+  border-radius: 2px;
+}
+
+/* ── Motion ────────────────────────────────────────────────────────── */
+@keyframes veni-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes veni-rise {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
+  }
+}
+@keyframes veni-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 8px));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .veni *,
+  .veni *::before,
+  .veni *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
