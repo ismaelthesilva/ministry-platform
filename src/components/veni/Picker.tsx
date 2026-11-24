@@ -14,10 +14,13 @@ export function Picker({
   lang,
   books,
   current,
+  query = "",
 }: {
   lang: Lang;
   books: PickerBook[];
   current: { book: string; chapter: number };
+  /** Appended to chapter links, e.g. "?view=original". */
+  query?: string;
 }) {
   const t = getStrings(lang);
   const router = useRouter();
@@ -31,7 +34,7 @@ export function Picker({
 
   const go = (book: PickerBook, chapter: number) => {
     setOpen(false);
-    router.push(`/bible/${lang}/${book.slug}/${chapter}`);
+    router.push(`/bible/${lang}/${book.slug}/${chapter}${query}`);
   };
 
   const groups: [string, PickerBook[]][] = [

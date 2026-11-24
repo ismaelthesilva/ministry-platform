@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
-import { LANGS } from "@/features/bible";
+import { ENABLED_LANGS } from "@/features/bible";
 import { listBooks } from "@/server/bible/service";
 import { COOKIE, langFromAcceptLanguage, pick } from "@/components/veni/prefs";
 import { getStrings } from "@/components/veni/strings";
@@ -16,7 +16,7 @@ export default async function SearchPage() {
   const accept = (await headers()).get("accept-language");
   const lang = pick(
     jar.get(COOKIE.lang)?.value,
-    LANGS,
+    ENABLED_LANGS,
     langFromAcceptLanguage(accept)
   );
   const t = getStrings(lang);

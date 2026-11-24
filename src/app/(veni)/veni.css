@@ -778,3 +778,260 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Study: original text, word panel, concordance ─────────────────── */
+.veni-seg-links a {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--v-muted);
+}
+.veni-seg-links a[aria-current="page"] {
+  background: var(--v-accent);
+  color: var(--v-accent-text);
+}
+.veni-muted {
+  color: var(--v-muted);
+}
+.veni-title-sub {
+  font-style: normal;
+  font-size: 0.9em;
+}
+.veni-study-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+}
+.veni-study-hint {
+  flex-basis: 100%;
+  font-size: 0.875rem;
+}
+@media (min-width: 768px) {
+  .veni-study-hint {
+    flex-basis: auto;
+    margin-inline-start: auto;
+  }
+}
+.veni-toggle {
+  min-height: 2.25rem;
+  padding: 0 0.875rem;
+  border: 1px solid var(--v-border);
+  border-radius: 999px;
+  background: var(--v-surface);
+  color: var(--v-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.veni-toggle[aria-pressed="true"] {
+  border-color: var(--v-accent);
+  color: var(--v-accent);
+}
+.veni-study {
+  max-width: 52rem;
+}
+.veni-orig-verse {
+  display: grid;
+  grid-template-columns: 2rem 1fr;
+  gap: 0.25rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--v-border);
+}
+.veni-orig-num {
+  padding-top: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--v-muted);
+}
+.veni-orig {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+.veni-orig[data-script="grc"] {
+  --v-orig-font: var(--font-veni-greek), "Gentium Plus", "Times New Roman",
+    serif;
+}
+.veni-orig[data-script="hbo"] {
+  --v-orig-font: var(--font-veni-hebrew), "SBL Hebrew", "Times New Roman", serif;
+}
+.veni-word {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.375rem;
+  border-radius: var(--v-radius-sm);
+  text-align: center;
+}
+.veni-word:active,
+.veni-word:focus-visible {
+  background: var(--v-selection);
+}
+@media (hover: hover) {
+  .veni-word:hover {
+    background: var(--v-selection);
+  }
+}
+.veni-word-text {
+  font-family: var(--v-orig-font);
+  font-size: calc(var(--v-read-size) * 1.25);
+  line-height: 1.5;
+}
+.veni-orig[data-script="hbo"] .veni-word-text {
+  font-size: calc(var(--v-read-size) * 1.35);
+  line-height: 1.8;
+}
+.veni-word-sub {
+  max-width: 7.5rem;
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  color: var(--v-muted);
+}
+.veni-orig-en {
+  margin: 0.5rem 0 0;
+  font-family: var(--v-font-read);
+  font-size: calc(var(--v-read-size) * 0.85);
+  line-height: 1.55;
+  color: var(--v-muted);
+}
+.veni-word-sheet {
+  max-height: 85dvh;
+}
+@media (min-width: 768px) {
+  .veni-sheet.veni-word-sheet {
+    left: auto;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: min(26rem, 100vw);
+    max-height: none;
+    border-radius: var(--v-radius-lg) 0 0 var(--v-radius-lg);
+    transform: none;
+    animation: veni-slide-in 200ms ease-out;
+  }
+}
+@keyframes veni-slide-in {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+.veni-word-hero {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.veni-word-big {
+  font-family: var(--font-veni-greek), var(--font-veni-hebrew), serif;
+  font-size: 2.25rem;
+  line-height: 1.4;
+}
+.veni-word-hero [lang="he"],
+.veni-concordance-title [lang="he"] {
+  font-family: var(--font-veni-hebrew), "SBL Hebrew", serif;
+}
+.veni-word-translit {
+  font-style: italic;
+  color: var(--v-muted);
+}
+.veni-word-gloss {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.veni-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  margin: 0 0 1rem;
+  font-size: 0.9375rem;
+}
+.veni-facts dt {
+  color: var(--v-muted);
+}
+.veni-facts dd {
+  margin: 0;
+}
+.veni-fact {
+  display: contents;
+}
+.veni-def-gloss {
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+.veni-def {
+  margin: 0 0 0.5rem;
+  white-space: pre-line;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.veni-def[data-clamped] {
+  display: -webkit-box;
+  -webkit-line-clamp: 8;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.veni-link-btn {
+  min-height: 2.75rem;
+  color: var(--v-accent);
+  font-weight: 600;
+}
+.veni-study-link {
+  margin-top: 0.5rem;
+  justify-content: center;
+  font-weight: 600;
+}
+.veni-fineprint {
+  margin-top: 1rem;
+  font-size: 0.75rem;
+  color: var(--v-muted);
+}
+.veni-concordance-title {
+  margin: 0.25rem 0 0.5rem;
+  font-weight: 400;
+}
+.veni-details {
+  margin: 0.5rem 0 1rem;
+}
+.veni-details summary {
+  min-height: 2.75rem;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+.veni-uses {
+  margin: 1rem 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+.veni-uses li {
+  padding: 0.875rem 0;
+  border-bottom: 1px solid var(--v-border);
+}
+.veni-use-ref {
+  display: inline-block;
+  min-height: 1.75rem;
+  margin-inline-end: 0.75rem;
+  font-weight: 700;
+  color: var(--v-accent);
+}
+.veni-use-word {
+  font-size: 1.25rem;
+}
+.veni-use-text {
+  margin: 0.25rem 0 0;
+  font-family: var(--v-font-read);
+  line-height: 1.55;
+}

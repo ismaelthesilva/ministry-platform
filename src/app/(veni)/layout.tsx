@@ -1,8 +1,12 @@
 import type { Viewport } from "next";
 import { cookies, headers } from "next/headers";
-import { Source_Serif_4 } from "next/font/google";
+import {
+  Gentium_Plus,
+  Noto_Serif_Hebrew,
+  Source_Serif_4,
+} from "next/font/google";
 import { tokensToCss } from "@/features/design/tokens";
-import { LANGS } from "@/features/bible";
+import { ENABLED_LANGS } from "@/features/bible";
 import { Nav } from "@/components/veni/Nav";
 import {
   COOKIE,
@@ -18,6 +22,19 @@ const serif = Source_Serif_4({
   subsets: ["latin"],
   style: ["normal", "italic"],
   variable: "--font-veni-serif",
+  display: "swap",
+});
+
+// Polytonic Greek and pointed Hebrew with cantillation need fonts built for them.
+const greek = Gentium_Plus({
+  subsets: ["greek", "latin"],
+  weight: ["400", "700"],
+  variable: "--font-veni-greek",
+  display: "swap",
+});
+const hebrew = Noto_Serif_Hebrew({
+  subsets: ["hebrew"],
+  variable: "--font-veni-hebrew",
   display: "swap",
 });
 
@@ -39,14 +56,14 @@ export default async function VeniLayout({
   const font = pick(jar.get(COOKIE.font)?.value, FONTS, "serif");
   const lang = pick(
     jar.get(COOKIE.lang)?.value,
-    LANGS,
+    ENABLED_LANGS,
     langFromAcceptLanguage(accept)
   );
 
   return (
     <div
       id="veni-root"
-      className={`veni ${serif.variable}`}
+      className={`veni ${serif.variable} ${greek.variable} ${hebrew.variable}`}
       data-theme={theme}
       data-size={size}
       data-font={font}

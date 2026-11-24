@@ -23,6 +23,7 @@ import {
 import type { BooksResponse, ChapterResponse } from "@/server/bible/schemas";
 import { Picker } from "./Picker";
 import { Settings } from "./Settings";
+import { ViewSwitch } from "./ViewSwitch";
 import { COOKIE, setPref } from "./prefs";
 import { getStrings } from "./strings";
 import { sameBookmark, useBookmarks, useLastRead } from "./useLocal";
@@ -35,12 +36,19 @@ export function Reader({
   lang,
   books,
   other,
+  original = null,
 }: {
   data: ChapterResponse;
   lang: Lang;
   books: BooksResponse["books"];
   /** The same passage in the other language, if published. */
   other: { lang: Lang; href: string } | null;
+  /** Greek or Hebrew view of this chapter, when original text exists. */
+  original?: {
+    originalLang: "grc" | "hbo";
+    englishHref: string;
+    originalHref: string;
+  } | null;
 }) {
   const t = getStrings(lang);
   const [selected, setSelected] = useState<number[]>([]);
@@ -269,6 +277,9 @@ export function Reader({
           current={{ book: data.book, chapter: data.chapter }}
         />
         <div className="veni-topbar-end">
+          {original && (
+            <ViewSwitch lang={lang} active="english" {...original} />
+          )}
           {other && (
             <Link
               href={other.href}

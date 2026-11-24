@@ -1,5 +1,5 @@
 import type { ReaderSize, ThemeName } from "@/features/design/tokens";
-import type { Lang } from "@/features/bible";
+import { ENABLED_LANGS, type Lang } from "@/features/bible";
 
 export type ThemePref = ThemeName | "auto";
 export type FontPref = "serif" | "sans";
@@ -31,5 +31,6 @@ export function setPref(name: string, value: string) {
 }
 
 export function langFromAcceptLanguage(header: string | null): Lang {
-  return header?.toLowerCase().startsWith("pt") ? "pt" : "en";
+  const guess: Lang = header?.toLowerCase().startsWith("pt") ? "pt" : "en";
+  return ENABLED_LANGS.includes(guess) ? guess : ENABLED_LANGS[0];
 }
