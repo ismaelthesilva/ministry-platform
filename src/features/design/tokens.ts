@@ -14,6 +14,10 @@ export const themes = {
     accentText: "#ffffff",
     highlight: "#fff1b8",
     selection: "#dce8f7",
+    heading: "#14284b",
+    gold: "#c9a24b",
+    cream: "#fbf6e9",
+    sky: "#e6f0fa",
   },
   sepia: {
     bg: "#f4ecd8",
@@ -25,6 +29,10 @@ export const themes = {
     accentText: "#ffffff",
     highlight: "#f6dc8c",
     selection: "#e5d6ae",
+    heading: "#3b2f1d",
+    gold: "#b08a3c",
+    cream: "#f4ecd8",
+    sky: "#e7e3d0",
   },
   dark: {
     bg: "#141517",
@@ -36,6 +44,10 @@ export const themes = {
     accentText: "#10151c",
     highlight: "#5c4d12",
     selection: "#26364d",
+    heading: "#e9e7e2",
+    gold: "#d4b25e",
+    cream: "#15171a",
+    sky: "#18202c",
   },
 } as const;
 
@@ -55,23 +67,20 @@ export const layout = {
 } as const;
 
 /**
- * One mid-tone colour per literary genre (ids match `GENRES` in features/bible).
- * Spread around the colour wheel so neighbours are easy to tell apart. Per-theme
- * accent, tint and ink are derived below, then checked for contrast in tests.
+ * The seven literature types (ids match `GROUP_ORDER` in features/bible).
+ * Mid-tone brand colours; each theme derives its own tint, text and ribbon
+ * colours from them, and the tests check the contrast of every pair.
  */
-export const genrePalette = {
-  law: "#b5502b",
-  history: "#a8761a",
-  wisdom: "#5f8a2e",
-  "major-prophets": "#1f8a7a",
-  "minor-prophets": "#2a8bb5",
-  gospels: "#2f5fb3",
-  acts: "#5b4fc4",
-  paul: "#8e46b0",
-  "general-letters": "#c2428a",
-  apocalypse: "#8c1c3d",
+export const literaturePalette = {
+  wisdom: "#5e8b2d",
+  historical: "#1f6fb5",
+  law: "#b8921e",
+  poetic: "#5b4b9a",
+  epistles: "#1b8a7e",
+  prophetic: "#d9661f",
+  apocalyptic: "#2c3e9e",
 } as const;
-export type GenreColorId = keyof typeof genrePalette;
+export type LiteratureColorId = keyof typeof literaturePalette;
 
 const toRgb = (hex: string) =>
   [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -84,42 +93,82 @@ export function mix(a: string, b: string, pct: number): string {
   return toHex(x.map((c, i) => c + (y[i] - c) * pct));
 }
 
-export interface GenreColors {
-  /** Strip, dot and other non-text marks. */
-  accent: string;
-  /** Soft card background. */
-  tint: string;
-  /** Genre-coloured text. */
-  ink: string;
+/** WCAG contrast ratio between two #rrggbb colours. */
+export function contrastRatio(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = toRgb(hex).map((v) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
 }
 
-export function genreColors(
+export interface LiteratureColors {
+  /** Medallion glyphs, top bands, dots. Not used for body text. */
+  base: string;
+  /** Soft background for cards and intro panels. */
+  tint: string;
+  /** Group-coloured text on the page or on the tint. */
+  ink: string;
+  /** Solid ribbon behind white text. */
+  ribbon: string;
+}
+
+/** Darken `base` just enough that white text on it reaches 4.5:1. */
+function ribbonFor(base: string): string {
+  for (let k = 0; k <= 0.9; k += 0.02) {
+    const c = mix(base, "#000000", k);
+    if (contrastRatio("#ffffff", c) >= 4.6) return c;
+  }
+  return "#000000";
+}
+
+/**
+ * Move `color` toward black (light themes) or white (dark theme) only as far as
+ * needed to reach `min` contrast on `bg`. Colours that already pass are kept.
+ */
+function withContrast(color: string, bg: string, min: number, toward: string) {
+  for (let k = 0; k <= 1; k += 0.02) {
+    const c = mix(color, toward, k);
+    if (contrastRatio(c, bg) >= min) return c;
+  }
+  return toward;
+}
+
+export function literatureColors(
   theme: ThemeName
-): Record<GenreColorId, GenreColors> {
+): Record<LiteratureColorId, LiteratureColors> {
   const t = themes[theme];
   const dark = theme === "dark";
   return Object.fromEntries(
-    (Object.keys(genrePalette) as GenreColorId[]).map((id) => {
-      const base = genrePalette[id];
-      const accent = dark ? mix(base, "#ffffff", 0.3) : base;
+    (Object.keys(literaturePalette) as LiteratureColorId[]).map((id) => {
+      const raw = literaturePalette[id];
+      const lifted = dark ? mix(raw, "#ffffff", 0.3) : raw;
+      // Graphics need 3:1 against the page background in every theme.
+      const base = withContrast(lifted, t.bg, 3, dark ? "#ffffff" : "#000000");
       return [
         id,
         {
-          accent,
-          tint: mix(t.surface, accent, 0.1),
-          ink: dark ? mix(accent, "#ffffff", 0.35) : mix(base, "#000000", 0.4),
+          base,
+          tint: mix(t.surface, base, 0.1),
+          ink: dark ? mix(base, "#ffffff", 0.35) : mix(raw, "#000000", 0.42),
+          ribbon: ribbonFor(raw),
         },
       ];
     })
-  ) as Record<GenreColorId, GenreColors>;
+  ) as Record<LiteratureColorId, LiteratureColors>;
 }
 
-const genreVars = (theme: ThemeName) =>
+const literatureVars = (theme: ThemeName) =>
   Object.fromEntries(
-    Object.entries(genreColors(theme)).flatMap(([id, c]) => [
-      [`g-${id}`, c.accent],
-      [`g-${id}-tint`, c.tint],
-      [`g-${id}-ink`, c.ink],
+    Object.entries(literatureColors(theme)).flatMap(([id, c]) => [
+      [`l-${id}`, c.base],
+      [`l-${id}-tint`, c.tint],
+      [`l-${id}-ink`, c.ink],
+      [`l-${id}-ribbon`, c.ribbon],
     ])
   );
 
@@ -137,30 +186,31 @@ export function tokensToCss(): string {
     .map(([k, px]) => `.veni[data-size="${k}"]{--v-read-size:${px}px;}`)
     .join("");
   return [
-    `.veni{${vars({ ...themes.light, ...genreVars("light") })}--v-measure:${
-      layout.measure
-    };--v-radius-sm:${layout.radius.sm};--v-radius-md:${
-      layout.radius.md
-    };--v-radius-lg:${layout.radius.lg};--v-tab-h:${
-      layout.tabBarHeight
-    };--v-rail:${layout.railWidth};--v-rail-wide:${
-      layout.railWidthWide
-    };--v-read-size:${readerSizes.M}px;}`,
+    `.veni{${vars({
+      ...themes.light,
+      ...literatureVars("light"),
+    })}--v-measure:${layout.measure};--v-radius-sm:${
+      layout.radius.sm
+    };--v-radius-md:${layout.radius.md};--v-radius-lg:${
+      layout.radius.lg
+    };--v-tab-h:${layout.tabBarHeight};--v-rail:${
+      layout.railWidth
+    };--v-rail-wide:${layout.railWidthWide};--v-read-size:${readerSizes.M}px;}`,
     `.veni[data-theme="light"]{${vars({
       ...themes.light,
-      ...genreVars("light"),
+      ...literatureVars("light"),
     })}}`,
     `.veni[data-theme="sepia"]{${vars({
       ...themes.sepia,
-      ...genreVars("sepia"),
+      ...literatureVars("sepia"),
     })}}`,
     `.veni[data-theme="dark"]{${vars({
       ...themes.dark,
-      ...genreVars("dark"),
+      ...literatureVars("dark"),
     })}}`,
     `@media (prefers-color-scheme: dark){.veni[data-theme="auto"]{${vars({
       ...themes.dark,
-      ...genreVars("dark"),
+      ...literatureVars("dark"),
     })}}}`,
     sizes,
   ].join("\n");

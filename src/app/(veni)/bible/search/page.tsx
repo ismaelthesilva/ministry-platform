@@ -9,7 +9,7 @@ import { SearchClient } from "@/components/veni/SearchClient";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Search · Veni Bible" };
+export const metadata: Metadata = { title: "Search · Veni Bible Study" };
 
 export default async function SearchPage() {
   const jar = await cookies();

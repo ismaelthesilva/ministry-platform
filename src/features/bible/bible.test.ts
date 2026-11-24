@@ -422,21 +422,89 @@ describe("original-language helpers", () => {
   });
 });
 
-import { GENRES, genreOf } from "./genres";
+import {
+  GROUPS,
+  GROUP_ORDER,
+  literatureOf,
+  secondaryLiteratureOf,
+} from "./literature";
 
-describe("genres", () => {
-  it("puts every canon book in exactly one genre, in canon order", () => {
-    const listed = GENRES.flatMap((g) => g.books);
-    expect(listed).toEqual(BOOKS.map((b) => b.id));
+describe("literature groups", () => {
+  it("covers all 66 books with sequential, unique orders 1-66", () => {
+    expect(BOOKS).toHaveLength(66);
+    expect(BOOKS.map((b) => b.order)).toEqual(
+      Array.from({ length: 66 }, (_, i) => i + 1)
+    );
+    expect(new Set(BOOKS.map((b) => b.id)).size).toBe(66);
   });
-  it("keeps genres inside one testament", () => {
-    for (const g of GENRES)
-      for (const id of g.books)
-        expect(getBook(id)?.testament).toBe(g.testament);
+
+  it("keeps the canonical sequence from Genesis to Revelation", () => {
+    const names = BOOKS.map((b) => b.names.en);
+    expect(names.slice(0, 5)).toEqual([
+      "Genesis",
+      "Exodus",
+      "Leviticus",
+      "Numbers",
+      "Deuteronomy",
+    ]);
+    expect(names[38]).toBe("Malachi");
+    expect(names[39]).toBe("Matthew");
+    expect(names[65]).toBe("Revelation");
   });
-  it("finds the genre of a book", () => {
-    expect(genreOf("PSA")?.id).toBe("wisdom");
-    expect(genreOf("REV")?.id).toBe("apocalypse");
-    expect(genreOf("XXX")).toBeUndefined();
+
+  it("gives every book a valid group", () => {
+    for (const b of BOOKS) {
+      const g = literatureOf(b.id);
+      expect(g, b.id).toBeDefined();
+      expect(GROUP_ORDER).toContain(g);
+    }
+  });
+
+  it("matches the agreed group sizes and members", () => {
+    const names = (g: string) =>
+      BOOKS.filter((b) => literatureOf(b.id) === g).map((b) => b.names.en);
+    expect(names("law")).toEqual([
+      "Exodus",
+      "Leviticus",
+      "Numbers",
+      "Deuteronomy",
+    ]);
+    expect(names("wisdom")).toEqual(["Job", "Proverbs", "Ecclesiastes"]);
+    expect(names("poetic")).toEqual([
+      "Psalms",
+      "Song of Solomon",
+      "Lamentations",
+    ]);
+    expect(names("apocalyptic")).toEqual(["Daniel", "Revelation"]);
+    expect(names("historical")).toHaveLength(18);
+    expect(names("historical")[0]).toBe("Genesis");
+    expect(names("historical").slice(-5)).toEqual([
+      "Matthew",
+      "Mark",
+      "Luke",
+      "John",
+      "Acts",
+    ]);
+    expect(names("prophetic")).toHaveLength(15);
+    expect(names("epistles")).toHaveLength(21);
+    expect(names("epistles")[0]).toBe("Romans");
+    expect(names("epistles").slice(-1)).toEqual(["Jude"]);
+  });
+
+  it("gives Exodus a secondary historical group and nothing else", () => {
+    expect(secondaryLiteratureOf("EXO")).toBe("historical");
+    expect(
+      BOOKS.filter((b) => secondaryLiteratureOf(b.id)).map((b) => b.id)
+    ).toEqual(["EXO"]);
+  });
+
+  it("describes every group in both languages", () => {
+    for (const id of GROUP_ORDER) {
+      const g = GROUPS[id];
+      expect(g.name.en && g.name.pt).toBeTruthy();
+      expect(g.shortPurpose.en && g.shortPurpose.pt).toBeTruthy();
+      expect(g.howToRead.en && g.howToRead.pt).toBeTruthy();
+      expect(g.exampleBooks.length).toBeGreaterThan(0);
+    }
   });
 });

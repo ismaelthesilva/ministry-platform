@@ -15,7 +15,9 @@ type Props = {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const strongs = normalizeStrongs((await params).strongs);
-  return { title: strongs ? `${strongs} · Veni Bible` : "Veni Bible" };
+  return {
+    title: strongs ? `${strongs} · Veni Bible Study` : "Veni Bible Study",
+  };
 }
 
 /** Concordance: every use of one Hebrew or Greek word, with the English verse. */

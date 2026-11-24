@@ -52,7 +52,7 @@ export async function generateMetadata({
   if (!r) return {};
   const data = await getChapter(r.lang, r.book, r.chapter);
   if (!data) return {};
-  const title = `${data.bookName} ${data.chapter} · Veni Bible`;
+  const title = `${data.bookName} ${data.chapter} · Veni Bible Study`;
   return {
     title,
     description: data.verses[0]?.text.slice(0, 160),
