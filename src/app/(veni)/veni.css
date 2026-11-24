@@ -123,11 +123,12 @@
   .veni-brand-mark {
     display: grid;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--v-radius-sm);
-    background: var(--v-accent);
-    color: var(--v-accent-text);
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .veni-brand-mark img {
+    width: 100%;
+    height: auto;
   }
   .veni-brand-text {
     display: none;
@@ -1034,4 +1035,42 @@
   margin: 0.25rem 0 0;
   font-family: var(--v-font-read);
   line-height: 1.55;
+}
+
+/* ── Brand ─────────────────────────────────────────────────────────── */
+.veni-hero {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.veni-hero-logo {
+  flex: none;
+  width: 5.5rem;
+}
+@media (min-width: 768px) {
+  .veni-hero-logo {
+    width: 7rem;
+  }
+}
+.veni-logo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.veni-logo-dark {
+  display: none !important;
+}
+.veni[data-theme="dark"] .veni-logo-light {
+  display: none !important;
+}
+.veni[data-theme="dark"] .veni-logo-dark {
+  display: block !important;
+}
+@media (prefers-color-scheme: dark) {
+  .veni[data-theme="auto"] .veni-logo-light {
+    display: none !important;
+  }
+  .veni[data-theme="auto"] .veni-logo-dark {
+    display: block !important;
+  }
 }

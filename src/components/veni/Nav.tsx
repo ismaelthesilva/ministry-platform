@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BookOpen, Home, Search } from "lucide-react";
 import type { Lang } from "@/features/bible";
+import { BrandSeal } from "./Brand";
 import { getStrings } from "./strings";
 import { useLastRead } from "./useLocal";
 
@@ -39,7 +40,7 @@ export function Nav({ defaultLang }: { defaultLang: Lang }) {
     <nav className="veni-nav" aria-label="Veni">
       <Link href="/bible" className="veni-brand" aria-label={t.appName}>
         <span className="veni-brand-mark" aria-hidden>
-          V
+          <BrandSeal size={40} />
         </span>
         <span className="veni-brand-text">{t.appName}</span>
       </Link>

@@ -5,6 +5,7 @@ import { ENABLED_LANGS } from "@/features/bible";
 import { listBooks } from "@/server/bible/service";
 import { COOKIE, langFromAcceptLanguage, pick } from "@/components/veni/prefs";
 import { getStrings } from "@/components/veni/strings";
+import { BrandLogo } from "@/components/veni/Brand";
 import { LangSwitch } from "@/components/veni/LangSwitch";
 import { BookmarksList, ContinueReading } from "@/components/veni/HomeSections";
 import { Settings } from "@/components/veni/Settings";
@@ -35,9 +36,12 @@ export default async function BibleHome() {
   return (
     <main id="text" className="veni-page">
       <header className="veni-page-head">
-        <div>
-          <h1>{t.appName}</h1>
-          <p className="veni-muted">{t.tagline}</p>
+        <div className="veni-hero">
+          <BrandLogo className="veni-hero-logo" priority />
+          <div>
+            <h1>{t.appName}</h1>
+            <p className="veni-muted">{t.tagline}</p>
+          </div>
         </div>
         <div className="veni-topbar-end">
           <LangSwitch lang={lang} />
