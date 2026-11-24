@@ -2,6 +2,13 @@ export type Lang = "pt" | "en";
 
 export const LANGS: readonly Lang[] = ["pt", "en"] as const;
 
+/**
+ * Languages the Veni app offers. The first release is English only: Portuguese
+ * content stays in the database and the engine, and is switched on by adding
+ * "pt" here.
+ */
+export const ENABLED_LANGS: readonly Lang[] = ["en"] as const;
+
 /** Three-letter canonical book id (USFM-style), e.g. "GEN", "JHN", "REV". */
 export type BookId = string;
 

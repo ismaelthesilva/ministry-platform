@@ -374,3 +374,50 @@ describe("verse selections", () => {
     expect(formatVerses("JHN", 3, [], "pt")).toBe("João 3");
   });
 });
+
+import {
+  baseStrongs,
+  expansionPairs,
+  morphCandidates,
+  morphParts,
+  normalizeStrongs,
+  originalLangOf,
+} from "./original";
+
+describe("original-language helpers", () => {
+  it("picks Greek for the NT and Hebrew for the OT", () => {
+    expect(originalLangOf("REV")).toBe("grc");
+    expect(originalLangOf("GEN")).toBe("hbo");
+    expect(originalLangOf("XXX")).toBeNull();
+  });
+  it("normalizes Strong's numbers", () => {
+    expect(normalizeStrongs("g976")).toBe("G0976");
+    expect(normalizeStrongs("H7225g")).toBe("H7225G");
+    expect(normalizeStrongs("G12345")).toBeNull();
+    expect(normalizeStrongs("hello")).toBeNull();
+  });
+  it("derives the base Strong's number", () => {
+    expect(baseStrongs("G2424G")).toBe("G2424");
+    expect(baseStrongs("H0853")).toBe("H0853");
+  });
+  it("splits Hebrew grammar with prefixes", () => {
+    expect(morphParts("HR/Ncfsa", "hbo")).toEqual(["HR", "HNcfsa"]);
+    expect(morphParts("HTd/Ncmpa", "hbo")).toEqual(["HTd", "HNcmpa"]);
+    expect(morphParts("HVqp3ms", "hbo")).toEqual(["HVqp3ms"]);
+    expect(morphParts("N-NSF", "grc")).toEqual(["N-NSF"]);
+    expect(morphParts("P-1NS + G2532", "grc")).toEqual(["P-1NS"]);
+    expect(morphCandidates("Aamsa")).toEqual(["Aamsa", "HAamsa"]);
+    expect(morphCandidates("HVqp3ms")).toEqual(["HVqp3ms"]);
+  });
+  it("reads expansions into label/value pairs", () => {
+    expect(
+      expansionPairs(
+        "Function=Verb ; Stem=Qal (hence Action=Simple; Voice=Active); Person=Third"
+      )
+    ).toEqual([
+      ["Function", "Verb"],
+      ["Stem", "Qal"],
+      ["Person", "Third"],
+    ]);
+  });
+});

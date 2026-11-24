@@ -247,3 +247,72 @@ model ReadingHistory {
   @@unique([userId, language, book, chapter])
   @@index([userId, updatedAt])
 }
+
+// ---------------------------------------------------------------------------
+// Original-language study data (Greek NT, Hebrew OT, lexicons, grammar codes).
+// Kept apart from VBT content, with provenance and licence per source.
+// ---------------------------------------------------------------------------
+
+model OriginalSource {
+  id          String   @id @default(cuid())
+  code        String   @unique // "SBLGNT", "WLC", "TBESG", "TBESH", "TEGMC", "TEHMC"
+  name        String
+  language    String // "grc" | "hbo"
+  kind        String // "text" | "lexicon" | "morphology"
+  version     String?
+  license     String
+  attribution String
+  url         String
+  notes       String? // modifications and caveats, shown in credits
+  words       OriginalWord[]
+  lexicon     LexiconEntry[]
+  morph       MorphCode[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model OriginalWord {
+  id       Int            @id @default(autoincrement())
+  sourceId String
+  source   OriginalSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  book     String // "GEN", "MAT" (same ids as the English canon)
+  chapter  Int
+  verse    Int
+  position Int // order within the verse
+  text     String // Greek or Hebrew, as displayed
+  translit String?
+  gloss    String?
+  strongs  String? // disambiguated Strong's, e.g. "G0976", "H7225G"
+  lemma    String?
+  morph    String? // code, expanded through MorphCode
+
+  @@unique([sourceId, book, chapter, verse, position])
+  @@index([sourceId, book, chapter])
+  @@index([strongs])
+}
+
+model LexiconEntry {
+  id         Int            @id @default(autoincrement())
+  sourceId   String
+  source     OriginalSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  strongs    String // disambiguated, e.g. "G2424G", "H7225G"
+  lemma      String
+  translit   String?
+  morph      String?
+  gloss      String?
+  definition String?        @db.Text
+
+  @@unique([sourceId, strongs])
+  @@index([strongs])
+}
+
+model MorphCode {
+  id        Int            @id @default(autoincrement())
+  sourceId  String
+  source    OriginalSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  code      String
+  expansion String
+
+  @@unique([sourceId, code])
+  @@index([code])
+}

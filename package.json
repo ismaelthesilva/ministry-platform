@@ -27,6 +27,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "db:import-vbt": "tsx scripts/import-vbt.ts",
     "db:import-bsb": "tsx scripts/import-bsb.ts",
+    "db:import-original": "tsx scripts/import-original.ts",
     "db:migrate-exercises": "tsx scripts/migrate-exercises-to-db.ts",
     "db:validate-exercises": "tsx scripts/validate-exercise-standardization.ts",
     "lint:eslint:check": "eslint .",
