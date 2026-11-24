@@ -117,47 +117,64 @@ export async function listBooks(lang: Lang): Promise<BooksResponse> {
   };
 }
 
+const CACHE_MS = 10 * 60 * 1000;
+const verseCache = new Map<
+  Lang,
+  { at: number; verses: Promise<SearchableVerse[]> }
+>();
+
+/** Published verses of a language in canon order, cached briefly per instance. */
+function loadVerses(lang: Lang): Promise<SearchableVerse[]> {
+  const hit = verseCache.get(lang);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.verses;
+
+  const verses = prisma.verse
+    .findMany({
+      where: {
+        chapter: { ...PUBLISHED, version: { language: lang, ...PUBLISHED } },
+      },
+      select: {
+        verse: true,
+        text: true,
+        note: true,
+        chapter: { select: { book: true, chapter: true } },
+      },
+    })
+    .then((rows) => {
+      const order = new Map(BOOKS.map((b) => [b.id, b.order]));
+      return rows
+        .map((r) => ({
+          book: r.chapter.book,
+          chapter: r.chapter.chapter,
+          verse: r.verse,
+          text: r.text,
+          note: r.note ?? undefined,
+        }))
+        .sort(
+          (a, b) =>
+            (order.get(a.book) ?? 0) - (order.get(b.book) ?? 0) ||
+            a.chapter - b.chapter ||
+            a.verse - b.verse
+        );
+    });
+  verseCache.set(lang, { at: Date.now(), verses });
+  // Do not cache failures.
+  verses.catch(() => verseCache.delete(lang));
+  return verses;
+}
+
 /**
- * Verse search over published text. Loads the language's verses and filters with the
- * accent-insensitive engine. Fine while few books are published; move to Postgres
- * full-text search once the full Bible is loaded.
+ * Verse search over published text, using the accent-insensitive engine on the
+ * cached verses. Move to Postgres full-text search if the cache gets too large
+ * or when more translations per language are published.
  */
 export async function search(
   lang: Lang,
   query: string,
   opts: { book?: BookId; includeNotes?: boolean } = {}
 ): Promise<SearchResponse> {
-  const rows = await prisma.verse.findMany({
-    where: {
-      chapter: {
-        ...PUBLISHED,
-        ...(opts.book ? { book: opts.book } : {}),
-        version: { language: lang, ...PUBLISHED },
-      },
-    },
-    select: {
-      verse: true,
-      text: true,
-      note: true,
-      chapter: { select: { book: true, chapter: true } },
-    },
-  });
-
-  const order = new Map(BOOKS.map((b) => [b.id, b.order]));
-  const verses: SearchableVerse[] = rows
-    .map((r) => ({
-      book: r.chapter.book,
-      chapter: r.chapter.chapter,
-      verse: r.verse,
-      text: r.text,
-      note: r.note ?? undefined,
-    }))
-    .sort(
-      (a, b) =>
-        (order.get(a.book) ?? 0) - (order.get(b.book) ?? 0) ||
-        a.chapter - b.chapter ||
-        a.verse - b.verse
-    );
+  const all = await loadVerses(lang);
+  const verses = opts.book ? all.filter((v) => v.book === opts.book) : all;
 
   const hits = searchVerses(verses, query, { includeNotes: opts.includeNotes });
   return {
