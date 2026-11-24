@@ -421,3 +421,22 @@ describe("original-language helpers", () => {
     ]);
   });
 });
+
+import { GENRES, genreOf } from "./genres";
+
+describe("genres", () => {
+  it("puts every canon book in exactly one genre, in canon order", () => {
+    const listed = GENRES.flatMap((g) => g.books);
+    expect(listed).toEqual(BOOKS.map((b) => b.id));
+  });
+  it("keeps genres inside one testament", () => {
+    for (const g of GENRES)
+      for (const id of g.books)
+        expect(getBook(id)?.testament).toBe(g.testament);
+  });
+  it("finds the genre of a book", () => {
+    expect(genreOf("PSA")?.id).toBe("wisdom");
+    expect(genreOf("REV")?.id).toBe("apocalypse");
+    expect(genreOf("XXX")).toBeUndefined();
+  });
+});

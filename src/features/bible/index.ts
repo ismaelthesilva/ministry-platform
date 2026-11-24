@@ -5,3 +5,4 @@ export * from "./navigation";
 export * from "./search";
 export * from "./cite";
 export * from "./original";
+export * from "./genres";

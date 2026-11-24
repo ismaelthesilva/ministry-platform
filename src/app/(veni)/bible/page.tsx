@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
-import Link from "next/link";
 import { ENABLED_LANGS } from "@/features/bible";
 import { listBooks } from "@/server/bible/service";
 import { COOKIE, langFromAcceptLanguage, pick } from "@/components/veni/prefs";
 import { getStrings } from "@/components/veni/strings";
+import { BookShelf } from "@/components/veni/BookShelf";
 import { BrandLogo } from "@/components/veni/Brand";
 import { LangSwitch } from "@/components/veni/LangSwitch";
 import { BookmarksList, ContinueReading } from "@/components/veni/HomeSections";
@@ -28,13 +28,8 @@ export default async function BibleHome() {
   const t = getStrings(lang);
   const { books } = await listBooks(lang);
 
-  const groups: [string, typeof books][] = [
-    [t.oldTestament, books.filter((b) => b.testament === "OT")],
-    [t.newTestament, books.filter((b) => b.testament === "NT")],
-  ];
-
   return (
-    <main id="text" className="veni-page">
+    <main id="text" className="veni-page veni-home">
       <header className="veni-page-head">
         <div className="veni-hero">
           <BrandLogo className="veni-hero-logo" priority />
@@ -53,26 +48,7 @@ export default async function BibleHome() {
 
       <section>
         <h2 className="veni-eyebrow">{t.books}</h2>
-        {books.length === 0 && <p className="veni-muted">{t.empty}</p>}
-        {groups.map(([label, list]) =>
-          list.length === 0 ? null : (
-            <div key={label}>
-              <h3 className="veni-subhead">{label}</h3>
-              <ul className="veni-cards">
-                {list.map((b) => (
-                  <li key={b.id}>
-                    <Link href={`/bible/${lang}/${b.slug}/1`}>
-                      <strong>{b.name}</strong>
-                      <span>
-                        {b.chapters.length} / {b.totalChapters}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )
-        )}
+        <BookShelf books={books} lang={lang} />
       </section>
 
       <BookmarksList lang={lang} />

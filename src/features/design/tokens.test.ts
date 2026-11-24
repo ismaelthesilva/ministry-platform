@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { themes, tokensToCss } from "./tokens";
+import { GENRES } from "@/features/bible";
+import {
+  genreColors,
+  genrePalette,
+  themes,
+  tokensToCss,
+  type ThemeName,
+} from "./tokens";
 
 /** WCAG relative luminance contrast ratio. */
 function contrast(a: string, b: string) {
@@ -31,5 +38,35 @@ describe("design tokens", () => {
     expect(css).toContain("prefers-color-scheme: dark");
     expect(css).toContain("--v-accent-text:");
     expect(css).toContain('.veni[data-size="XL"]');
+  });
+});
+
+describe("genre colors", () => {
+  it("has a color for every genre", () => {
+    expect(Object.keys(genrePalette).sort()).toEqual(
+      GENRES.map((g) => g.id).sort()
+    );
+  });
+
+  for (const theme of Object.keys(themes) as ThemeName[]) {
+    const t = themes[theme];
+    const colors = genreColors(theme);
+    for (const [id, c] of Object.entries(colors)) {
+      it(`${theme}/${id}: text on its tint and on the page is readable`, () => {
+        expect(contrast(t.text, c.tint)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(t.muted, c.tint)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(c.ink, c.tint)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(c.ink, t.bg)).toBeGreaterThanOrEqual(4.5);
+        // Strips and dots are graphics: WCAG asks for 3:1.
+        expect(contrast(c.accent, t.bg)).toBeGreaterThanOrEqual(3);
+      });
+    }
+  }
+
+  it("emits genre variables for each theme", () => {
+    const css = tokensToCss();
+    expect(css).toContain("--v-g-law:");
+    expect(css).toContain("--v-g-apocalypse-tint:");
+    expect(css).toContain("--v-g-gospels-ink:");
   });
 });
