@@ -7,10 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
-  Music,
   Heart,
   Mail,
   Instagram,
@@ -87,10 +85,6 @@ export default function Page() {
     description: t(`home.songs.videos.${i}.description`),
   }));
 
-  const musicDescription: string[] = Array.from({ length: 3 }, (_, i) =>
-    t(`home.music.description.${i}`)
-  );
-
   return (
     <div className="min-h-screen bg-heavenly relative overflow-hidden">
       <Navbar />
@@ -150,129 +144,6 @@ export default function Page() {
       <Albums />
 
       <Books books={books} />
-
-      <section
-        id="music"
-        className="py-20 bg-gradient-to-b from-blue-50 to-purple-50 relative overflow-hidden"
-      >
-        {/* Background Music Notes */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-1/4 left-1/4 text-6xl text-blue-600">
-            ♪
-          </div>
-          <div className="absolute top-1/2 right-1/3 text-4xl text-purple-600">
-            ♫
-          </div>
-          <div className="absolute bottom-1/3 left-1/2 text-5xl text-pink-600">
-            ♪
-          </div>
-        </div>
-
-        <div className="container mx-auto px-4 relative z-10">
-          {/* Section Header */}
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full mb-6 shadow-xl">
-              <Music className="h-8 w-8 text-white" />
-            </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-purple-600">
-              {t("home.music.title")}
-            </h2>
-          </div>
-
-          <div className="flex flex-col lg:flex-row gap-12 items-center max-w-7xl mx-auto">
-            {/* Music Text and Links */}
-            <div className="lg:w-2/3 space-y-8">
-              {musicDescription.map((paragraph: string, index: number) => (
-                <p
-                  key={index}
-                  className="text-gray-700 leading-relaxed text-lg p-4 bg-white/60 backdrop-blur-sm rounded-xl shadow-md hover:shadow-xl transition-all duration-300"
-                >
-                  {paragraph}
-                </p>
-              ))}
-
-              {/* Enhanced Music Platform Buttons */}
-              <div className="grid grid-cols-3 gap-4 pt-6">
-                <Button
-                  asChild
-                  className="group bg-gradient-to-r from-gray-800 to-black hover:from-gray-900 hover:to-gray-800 text-white h-16 text-base font-semibold shadow-xl transform hover:scale-105 transition-all duration-300"
-                >
-                  <a
-                    href="https://distrokid.com/hyperfollow/ismaelsilva/o-teu-amor-me-salvou-live"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-col items-center"
-                  >
-                    <Music className="h-6 w-6 mb-1 group-hover:animate-pulse" />
-                    <span>
-                      {t("home.music.platforms.apple", "Apple Music")}
-                    </span>
-                  </a>
-                </Button>
-
-                <Button
-                  asChild
-                  className="group bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white h-16 text-base font-semibold shadow-xl transform hover:scale-105 transition-all duration-300"
-                >
-                  <a
-                    href="https://distrokid.com/hyperfollow/ismaelsilva/o-teu-amor-me-salvou-live"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-col items-center"
-                  >
-                    <Music className="h-6 w-6 mb-1 group-hover:animate-pulse" />
-                    <span>{t("home.music.platforms.spotify", "Spotify")}</span>
-                  </a>
-                </Button>
-
-                <Button
-                  asChild
-                  className="group bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white h-16 text-base font-semibold shadow-xl transform hover:scale-105 transition-all duration-300"
-                >
-                  <a
-                    href="https://distrokid.com/hyperfollow/ismaelsilva/o-teu-amor-me-salvou-live"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex flex-col items-center"
-                  >
-                    <Heart className="h-6 w-6 mb-1 group-hover:animate-pulse" />
-                    <span>
-                      {t("home.music.platforms.all", "All Platforms")}
-                    </span>
-                  </a>
-                </Button>
-              </div>
-            </div>
-
-            {/* Album Image with Enhanced Styling */}
-            <div className="lg:w-1/3 flex-shrink-0 order-first lg:order-last">
-              <div className="relative group">
-                {/* Glowing background effect */}
-                <div className="absolute -top-6 -right-6 w-full h-full bg-gradient-to-br from-blue-400/30 to-purple-400/30 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500"></div>
-                <div className="absolute -top-3 -right-3 w-full h-full bg-blue-600/80 rounded-2xl"></div>
-                <div className="relative overflow-hidden rounded-2xl border-4 border-white shadow-2xl">
-                  <Image
-                    src="/ministry-images/isma-album.jpg"
-                    alt="Ismael Silva Music"
-                    width={400}
-                    height={400}
-                    className="w-full h-auto object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(min-width: 1024px) 25rem, 100vw"
-                    priority
-                  />
-                  {/* Musical overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-blue-900/20 via-transparent to-transparent"></div>
-                </div>
-
-                {/* Floating Musical Note */}
-                <div className="absolute -top-4 -left-4 bg-purple-500 rounded-full p-3 shadow-xl animate-bounce">
-                  <Music className="h-6 w-6 text-white" />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
 
       {/* Divine Promise Section - Eschatological Hope */}
       <section className="py-24 bg-gradient-to-b from-blue-50 via-purple-50 to-gray-900 relative overflow-hidden">

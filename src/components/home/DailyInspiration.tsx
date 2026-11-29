@@ -27,8 +27,8 @@ export default function DailyInspiration() {
     Array.isArray(verses) && verses.length > 0
       ? verses[new Date().getDate() % verses.length]
       : {
-          text: "Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.",
-          reference: "João 3:16",
+          text: "Eis que estou de pé à porta, e bato; se alguém ouvir a Minha voz e abrir a porta, entrarei para junto dele e cearei com ele, e ele Comigo.",
+          reference: "Apocalipse 3:20 (VBT)",
         };
 
   return (
