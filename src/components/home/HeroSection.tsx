@@ -117,7 +117,7 @@ export default function HeroSection() {
             size="lg"
             className="bg-white/10 backdrop-blur-sm text-white border-white/30 hover:bg-white/20 h-auto py-4 min-w-[140px]"
           >
-            <a href="#music" className="flex flex-col items-center">
+            <a href="#songs" className="flex flex-col items-center">
               <div className="flex items-center mb-1">
                 <Music className="h-5 w-5 mr-2" />
                 <span className="font-bold">{t("home.hero.music")}</span>

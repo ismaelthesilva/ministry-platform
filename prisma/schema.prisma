@@ -33,6 +33,8 @@ model User {
   sessions          Session[]
   Authenticators    Authenticator[]
   progress          UserProgress[]
+  bookmarks         Bookmark[]
+  readingHistory    ReadingHistory[]
   
   resetToken        String?   @unique
   resetTokenExpiry  DateTime?
@@ -137,4 +139,180 @@ model UserProgress {
 
   @@unique([userId, readingId])
   @@index([userId])
+}
+
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Veni Bible Study — Bible content and personal reading data
+//
+// Books are NOT a table: the 66-book canon is static and lives in code
+// (src/features/bible/canon.ts). Rows reference books by their 3-letter id
+// ("GEN", "JHN", "REV"). External datasets (SBLGNT, WLC, STEP) will get their
+// own models in a later phase and must stay separate from VBT content.
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum PublishStatus {
+  DRAFT
+  REVIEW
+  APPROVED
+  PUBLISHED
+}
+
+// A translation edition, e.g. VBT Portuguese v25.
+model BibleVersion {
+  id         String        @id @default(cuid())
+  code       String        @unique // "VBT-PT", "VBT-EN"
+  name       String        // "Veni Bible Translation"
+  language   String        // "pt" or "en"
+  version    String        // e.g. "25"
+  status     PublishStatus @default(DRAFT)
+  sourceText String?       // e.g. "SBLGNT", "WLC"
+  license    String?
+  copyright  String?
+  publishedAt DateTime?
+
+  chapters   Chapter[]
+
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([language, status])
+}
+
+// One chapter of one book in one edition. Holds the reading layout
+// (headings, paragraphs, poetry) as JSON; plain verse text lives in Verse.
+// Publish per chapter so books can go live as they are finished.
+model Chapter {
+  id        String        @id @default(cuid())
+  versionId String
+  version   BibleVersion  @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  book      String        // "REV"
+  chapter   Int
+  headings  Json          @default("[]") // [{ beforeVerse, text }]
+  blocks    Json          @default("[]") // heading | paragraph | poetry blocks
+  status    PublishStatus @default(DRAFT)
+
+  verses    Verse[]
+
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@unique([versionId, book, chapter])
+  @@index([versionId, status])
+}
+
+model Verse {
+  id        String   @id @default(cuid())
+  chapterId String
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  verse     Int
+  text      String
+  note      String?  // short inline note; richer notes come with the study tools
+
+  @@unique([chapterId, verse])
+}
+
+// A saved verse or range. verseEnd == verseStart for a single verse.
+model Bookmark {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  book       String
+  chapter    Int
+  verseStart Int
+  verseEnd   Int
+
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, book, chapter, verseStart, verseEnd])
+  @@index([userId, createdAt])
+}
+
+// Last position per chapter, used for "Continue reading" and recents.
+model ReadingHistory {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  language  String   // "pt" or "en"
+  book      String
+  chapter   Int
+  verse     Int?     // last verse in view, if known
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, language, book, chapter])
+  @@index([userId, updatedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Original-language study data (Greek NT, Hebrew OT, lexicons, grammar codes).
+// Kept apart from VBT content, with provenance and licence per source.
+// ---------------------------------------------------------------------------
+
+model OriginalSource {
+  id          String   @id @default(cuid())
+  code        String   @unique // "SBLGNT", "WLC", "TBESG", "TBESH", "TEGMC", "TEHMC"
+  name        String
+  language    String // "grc" | "hbo"
+  kind        String // "text" | "lexicon" | "morphology"
+  version     String?
+  license     String
+  attribution String
+  url         String
+  notes       String? // modifications and caveats, shown in credits
+  words       OriginalWord[]
+  lexicon     LexiconEntry[]
+  morph       MorphCode[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model OriginalWord {
+  id       Int            @id @default(autoincrement())
+  sourceId String
+  source   OriginalSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  book     String // "GEN", "MAT" (same ids as the English canon)
+  chapter  Int
+  verse    Int
+  position Int // order within the verse
+  text     String // Greek or Hebrew, as displayed
+  translit String?
+  gloss    String?
+  strongs  String? // disambiguated Strong's, e.g. "G0976", "H7225G"
+  lemma    String?
+  morph    String? // code, expanded through MorphCode
+
+  @@unique([sourceId, book, chapter, verse, position])
+  @@index([sourceId, book, chapter])
+  @@index([strongs])
+}
+
+model LexiconEntry {
+  id         Int            @id @default(autoincrement())
+  sourceId   String
+  source     OriginalSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  strongs    String // disambiguated, e.g. "G2424G", "H7225G"
+  lemma      String
+  translit   String?
+  morph      String?
+  gloss      String?
+  definition String?        @db.Text
+
+  @@unique([sourceId, strongs])
+  @@index([strongs])
+}
+
+model MorphCode {
+  id        Int            @id @default(autoincrement())
+  sourceId  String
+  source    OriginalSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  code      String
+  expansion String
+
+  @@unique([sourceId, code])
+  @@index([code])
 }

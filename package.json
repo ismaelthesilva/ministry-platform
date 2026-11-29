@@ -25,6 +25,9 @@
     "db:studio": "prisma studio",
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
+    "db:import-vbt": "tsx scripts/import-vbt.ts",
+    "db:import-bsb": "tsx scripts/import-bsb.ts",
+    "db:import-original": "tsx scripts/import-original.ts",
     "db:migrate-exercises": "tsx scripts/migrate-exercises-to-db.ts",
     "db:validate-exercises": "tsx scripts/validate-exercise-standardization.ts",
     "lint:eslint:check": "eslint .",
@@ -52,7 +55,7 @@
     "dotenv": "^17.2.3",
     "framer-motion": "^13.1.1",
     "lucide-react": "^0.555.0",
-    "next": "^16.0.10",
+    "next": "^16.4.6",
     "next-auth": "^5.0.0-beta.30",
     "prisma": "^7.3.0",
     "react": "^19.2.3",
@@ -61,6 +64,7 @@
     "resend": "^6.9.3",
     "tailwind-merge": "^3.4.0",
     "topojson-client": "^3.1.0",
+    "zod": "^4.6.7",
     "zustand": "^5.0.15"
   },
   "devDependencies": {
