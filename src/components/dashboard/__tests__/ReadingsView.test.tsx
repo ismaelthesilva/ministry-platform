@@ -77,6 +77,7 @@ describe("ReadingsView", () => {
       forward: vi.fn(),
       replace: vi.fn(),
       prefetch: vi.fn(),
+      bfcacheId: "test",
     });
   });
 
