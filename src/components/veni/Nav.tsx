@@ -1,11 +1,11 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookOpen, Home, Search } from "lucide-react";
-import type { Lang } from "@/features/bible";
+import { BookOpen, CalendarCheck, Home, Search, User } from "lucide-react";
+import { passagePath, type Lang } from "@/features/bible";
 import { BrandSeal } from "./Brand";
 import { getStrings } from "./strings";
-import { useLastRead } from "./useLocal";
+import { useDeviceState } from "./libraryStore";
 
 /** Bottom tab bar on phones, side rail from tablet up. */
 export function Nav({ defaultLang }: { defaultLang: Lang }) {
@@ -13,7 +13,10 @@ export function Nav({ defaultLang }: { defaultLang: Lang }) {
   const m = pathname.match(/^\/bible\/(pt|en)(?:\/|$)/);
   const lang: Lang = m ? (m[1] as Lang) : defaultLang;
   const t = getStrings(lang);
-  const [last] = useLastRead();
+  const last = useDeviceState().library.history[0];
+  const lastPath = last
+    ? passagePath({ book: last.book, chapter: last.chapter }, last.lang)
+    : "/bible";
 
   const items = [
     {
@@ -23,7 +26,7 @@ export function Nav({ defaultLang }: { defaultLang: Lang }) {
       active: pathname === "/bible",
     },
     {
-      href: last?.path ?? "/bible",
+      href: lastPath,
       label: t.navRead,
       Icon: BookOpen,
       active: /^\/bible\/(pt|en)\//.test(pathname),
@@ -33,6 +36,18 @@ export function Nav({ defaultLang }: { defaultLang: Lang }) {
       label: t.navSearch,
       Icon: Search,
       active: pathname.startsWith("/bible/search"),
+    },
+    {
+      href: "/bible/plans",
+      label: t.navPlans,
+      Icon: CalendarCheck,
+      active: pathname.startsWith("/bible/plans"),
+    },
+    {
+      href: "/bible/me",
+      label: t.navMe,
+      Icon: User,
+      active: pathname.startsWith("/bible/me"),
     },
   ];
 

@@ -429,6 +429,8 @@
 }
 .veni-vnum button {
   min-width: 1.4em;
+  /* the sup has line-height 0; without this the button has no height */
+  line-height: 1.2;
   padding: 0 0.1em;
   color: var(--v-accent);
   scroll-margin-top: 6rem;
@@ -1571,4 +1573,299 @@
   .lit-chip:hover {
     transform: none !important;
   }
+}
+
+/* ── Highlights and personal notes ─────────────────────────────────── */
+/* Translucent, so one set of colours works on light, sepia and dark. */
+.veni [data-hl="yellow"] {
+  --v-hl: rgb(234 179 8 / 0.3);
+  --v-hl-solid: #eab308;
+}
+.veni [data-hl="green"] {
+  --v-hl: rgb(34 197 94 / 0.26);
+  --v-hl-solid: #22c55e;
+}
+.veni [data-hl="blue"] {
+  --v-hl: rgb(59 130 246 / 0.26);
+  --v-hl-solid: #3b82f6;
+}
+.veni [data-hl="pink"] {
+  --v-hl: rgb(236 72 153 / 0.26);
+  --v-hl-solid: #ec4899;
+}
+.veni-seg-text[data-hl] {
+  background: var(--v-hl);
+}
+.veni-seg-text[data-selected] {
+  background: var(--v-selection);
+}
+.veni-seg-text[data-selected][data-hl] {
+  box-shadow: inset 0 -0.18em 0 var(--v-hl-solid);
+}
+.veni-my-note-mark {
+  display: inline;
+  margin-left: 0.2em;
+  vertical-align: super;
+  color: var(--v-accent);
+}
+.veni-swatches {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+.veni .veni-swatches button {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+}
+.veni-swatches button span,
+.veni-dot {
+  display: block;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--v-hl-solid);
+}
+.veni-swatches button[aria-pressed="true"] span {
+  box-shadow: 0 0 0 2px var(--v-surface), 0 0 0 4px var(--v-text);
+}
+.veni-my-note p {
+  white-space: pre-wrap;
+}
+.veni-note-editor textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-bg);
+  color: var(--v-text);
+  font: inherit;
+  /* 16px or more, so phones don't zoom the page on focus */
+  font-size: 1rem;
+  resize: vertical;
+}
+.veni-note-editor > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.veni .veni-note-editor button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--v-radius-md);
+}
+.veni .veni-note-editor button[data-primary] {
+  background: var(--v-accent);
+  color: var(--v-bg);
+  font-weight: 600;
+}
+.veni .veni-note-editor button:disabled {
+  opacity: 0.5;
+}
+
+/* ── Shared by Plans and Me ────────────────────────────────────────── */
+.veni .veni-button,
+.veni .veni-plan-follow {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+  font-weight: 600;
+}
+.veni-plan-list,
+.veni-days,
+.veni-saved,
+.veni-streak ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Plans ─────────────────────────────────────────────────────────── */
+.veni-plan-list li + li {
+  margin-top: 0.75rem;
+}
+.veni-plan-list a,
+.veni-today,
+.veni-streak,
+.veni-account {
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+  padding: 1rem;
+}
+.veni-plan-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.veni-plan-list a[data-current] {
+  border-color: var(--v-accent);
+}
+.veni-plan-list a > span,
+.veni-today > div,
+.veni-days li > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.veni-plan-list small,
+.veni-today small,
+.veni-days small {
+  color: var(--v-muted);
+  font-size: 0.75rem;
+}
+.veni .veni-plan-back {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+.veni .veni-plan-follow[aria-pressed="false"] {
+  border-color: var(--v-accent);
+  background: var(--v-accent);
+  color: var(--v-bg);
+}
+.veni-today,
+.veni-streak {
+  margin-top: 1rem;
+}
+.veni-today,
+.veni-days li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.veni-today .veni-plan-passages {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.veni-plan-passages {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
+}
+.veni .veni-plan-passages a {
+  color: var(--v-accent);
+}
+.veni .veni-day-check {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  place-items: center;
+  border: 2px solid var(--v-border);
+  border-radius: 50%;
+}
+.veni .veni-day-check[aria-pressed="true"] {
+  border-color: var(--v-accent);
+  background: var(--v-accent);
+  color: var(--v-bg);
+}
+.veni-streak p {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+}
+.veni-streak ol {
+  display: flex;
+  justify-content: space-between;
+}
+.veni-streak li {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border: 1px solid var(--v-border);
+  border-radius: 50%;
+  font-size: 0.75rem;
+}
+.veni-streak li[data-done] {
+  border-color: var(--v-accent);
+  background: var(--v-accent);
+  color: var(--v-bg);
+}
+.veni-streak progress {
+  width: 100%;
+  height: 0.5rem;
+  margin-top: 0.75rem;
+  accent-color: var(--v-accent);
+}
+.veni-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 1.5rem 0 0.5rem;
+}
+.veni-month select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+  color: var(--v-text);
+  font-size: 1rem;
+}
+.veni-days li {
+  padding: 0.75rem 0.5rem;
+  border-bottom: 1px solid var(--v-border);
+}
+.veni-days li[data-today] {
+  background: var(--v-surface);
+}
+
+/* ── Me ────────────────────────────────────────────────────────────── */
+.veni-me section {
+  margin-top: 1.5rem;
+}
+.veni-account p {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0 0 0.75rem;
+}
+.veni-saved li + li {
+  margin-top: 0.5rem;
+}
+.veni-saved a {
+  display: flex;
+  min-height: 2.75rem;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  overflow-wrap: anywhere;
+}
+.veni-saved a > span:not(.veni-dot) {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.veni-saved-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.veni-saved-chips li + li {
+  margin-top: 0;
+}
+.veni-saved-chips a {
+  flex-direction: row;
+  align-items: center;
+}
+.veni-saved-chips .veni-dot {
+  width: 0.75rem;
+  height: 0.75rem;
 }

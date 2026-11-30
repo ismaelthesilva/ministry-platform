@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, useSyncExternalStore } from "react";
 import { useFormStatus } from "react-dom";
 // Future providers (kept for re-activation):
 // import { signIn as signInWebAuthn } from "next-auth/webauthn";
@@ -31,6 +31,18 @@ function SubmitButton({
       {pending ? pendingLabel : label}
     </Button>
   );
+}
+
+const noop = () => () => {};
+
+/** Where to return after signing in; the server decides whether to honour it. */
+function CallbackUrl() {
+  const value = useSyncExternalStore(
+    noop,
+    () => new URLSearchParams(window.location.search).get("callbackUrl") ?? "",
+    () => ""
+  );
+  return <input type="hidden" name="callbackUrl" value={value} />;
 }
 
 export default function LoginPage() {
@@ -84,6 +96,7 @@ export default function LoginPage() {
         <CardContent>
           {mode === "login" ? (
             <form action={loginDispatch} className="space-y-4">
+              <CallbackUrl />
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input
@@ -129,6 +142,7 @@ export default function LoginPage() {
             </form>
           ) : (
             <form action={registerDispatch} className="space-y-4">
+              <CallbackUrl />
               <div className="space-y-2">
                 <Label htmlFor="name">Full name</Label>
                 <Input

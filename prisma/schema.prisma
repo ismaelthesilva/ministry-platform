@@ -34,6 +34,8 @@ model User {
   Authenticators    Authenticator[]
   progress          UserProgress[]
   bookmarks         Bookmark[]
+  highlights        Highlight[]
+  personalNotes     PersonalNote[]
   readingHistory    ReadingHistory[]
   
   resetToken        String?   @unique
@@ -116,9 +118,9 @@ model DailyReading {
   // Bible reading (all plans)
   bible     String?  // e.g. "Genesis 1-3"
 
-  // Commentary fields (prophetic + classic only)
-  author    String?  // "Ellen G. White" or "Saint Augustine"
-  book      String?  // "Patriarchs and Prophets" or "Confessions"
+  // Daily theme (prophetic + classic); author and book are classic only
+  author    String?  // "Saint Augustine"
+  book      String?  // "Confessions"
   title     String?  // Chapter title or key theme
 
   progress  UserProgress[]
@@ -229,6 +231,41 @@ model Bookmark {
 
   @@unique([userId, book, chapter, verseStart, verseEnd])
   @@index([userId, createdAt])
+}
+
+// A highlighted verse. One row per verse, so ranges can be recoloured in part.
+model Highlight {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  book      String
+  chapter   Int
+  verse     Int
+  color     String // "yellow" | "green" | "blue" | "pink"
+
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, book, chapter, verse])
+}
+
+// A private note on a verse or range. verseEnd == verseStart for a single verse.
+model PersonalNote {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  book       String
+  chapter    Int
+  verseStart Int
+  verseEnd   Int
+  text       String   @db.Text
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime // set from the device that wrote it, so the newest edit wins
+
+  @@unique([userId, book, chapter, verseStart, verseEnd])
+  @@index([userId, updatedAt])
 }
 
 // Last position per chapter, used for "Continue reading" and recents.

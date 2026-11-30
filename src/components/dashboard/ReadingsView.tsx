@@ -458,12 +458,6 @@ export function ReadingsView({
           render: (r: DailyReading) => r.bible || "-",
         },
         {
-          key: "book",
-          label: t("dashboard.readings.columns.book"),
-          className: "max-w-[180px] truncate",
-          render: (r: DailyReading) => r.book || "-",
-        },
-        {
           key: "title",
           label: t("dashboard.readings.columns.chapterTitle"),
           className: "max-w-[240px] truncate",
@@ -538,7 +532,7 @@ export function ReadingsView({
     (c) => c.key !== "day" && c.key !== "date"
   );
   const tableMinWidth = isProphetic
-    ? "min-w-[920px]"
+    ? "min-w-[720px]"
     : isClassic
     ? "min-w-[880px]"
     : "min-w-[720px]";

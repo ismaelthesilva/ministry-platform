@@ -102,3 +102,7 @@ temp/
 
 # Vercel
 .vercel
+
+# Playwright
+test-results/
+playwright-report/

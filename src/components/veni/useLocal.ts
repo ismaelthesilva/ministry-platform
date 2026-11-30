@@ -76,27 +76,3 @@ export function useLocal<T>(key: string, initial: T) {
 
   return [value, set, ready] as const;
 }
-
-export interface LastRead {
-  lang: "pt" | "en";
-  book: string;
-  chapter: number;
-  path: string;
-}
-export const useLastRead = () => useLocal<LastRead | null>("veni:last", null);
-
-export interface SavedBookmark {
-  lang: "pt" | "en";
-  book: string;
-  chapter: number;
-  verseStart: number;
-  verseEnd: number;
-}
-export const useBookmarks = () =>
-  useLocal<SavedBookmark[]>("veni:bookmarks", []);
-
-export const sameBookmark = (a: SavedBookmark, b: SavedBookmark) =>
-  a.book === b.book &&
-  a.chapter === b.chapter &&
-  a.verseStart === b.verseStart &&
-  a.verseEnd === b.verseEnd;
