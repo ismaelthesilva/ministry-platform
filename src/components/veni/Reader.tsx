@@ -10,11 +10,11 @@ import {
   ChevronRight,
   Link2,
   Copy,
+  NotebookPen,
   StickyNote,
   X,
 } from "lucide-react";
 import {
-  bookSlug,
   formatVerses,
   passageUrl,
   verseRuns,
@@ -26,7 +26,10 @@ import { Settings } from "./Settings";
 import { ViewSwitch } from "./ViewSwitch";
 import { COOKIE, setPref } from "./prefs";
 import { getStrings } from "./strings";
-import { sameBookmark, useBookmarks, useLastRead } from "./useLocal";
+import { sameRange } from "@/features/library/ops";
+import type { HighlightColor } from "@/features/library/types";
+import { mutate, useDeviceState } from "./libraryStore";
+import { HighlightPicker, NoteEditor } from "./PersonalTools";
 
 type Block = ChapterResponse["blocks"][number];
 type Segment = Extract<Block, { segments: unknown }>["segments"][number];
@@ -54,11 +57,26 @@ export function Reader({
   const [selected, setSelected] = useState<number[]>([]);
   const [flash, setFlash] = useState<"copy" | "link" | null>(null);
   const [showNote, setShowNote] = useState(false);
-  const [, setLast] = useLastRead();
-  const [marks, setMarks] = useBookmarks();
+  const [writing, setWriting] = useState(false);
+  const { library } = useDeviceState();
+  const marks = library.bookmarks;
+  const highlights = useMemo(
+    () =>
+      new Map(
+        library.highlights
+          .filter((h) => h.book === data.book && h.chapter === data.chapter)
+          .map((h) => [h.verse, h.color])
+      ),
+    [library.highlights, data.book, data.chapter]
+  );
+  const myNotes = useMemo(
+    () =>
+      library.notes.filter(
+        (n) => n.book === data.book && n.chapter === data.chapter
+      ),
+    [library.notes, data.book, data.chapter]
+  );
 
-  const slug = bookSlug(data.book, lang);
-  const path = `/bible/${lang}/${slug}/${data.chapter}`;
   const notes = useMemo(
     () =>
       new Map(
@@ -75,9 +93,17 @@ export function Reader({
 
   // Remember where the reader is, and their language.
   useEffect(() => {
-    setLast({ lang, book: data.book, chapter: data.chapter, path });
+    mutate({
+      type: "history.visit",
+      entry: {
+        lang,
+        book: data.book,
+        chapter: data.chapter,
+        at: new Date().toISOString(),
+      },
+    });
     setPref(COOKIE.lang, lang);
-  }, [lang, data.book, data.chapter, path, setLast]);
+  }, [lang, data.book, data.chapter]);
 
   // Deep link (#v12): scroll to the verse and flash it. DOM only, no state.
   useEffect(() => {
@@ -97,6 +123,7 @@ export function Reader({
   }, []);
 
   const toggle = useCallback((verse: number) => {
+    setWriting(false);
     setSelected((s) =>
       s.includes(verse)
         ? s.filter((v) => v !== verse)
@@ -120,7 +147,7 @@ export function Reader({
   }));
   const isMarked =
     asMarks.length > 0 &&
-    asMarks.every((m) => marks.some((x) => sameBookmark(x, m)));
+    asMarks.every((m) => marks.some((x) => sameRange(x, m)));
   const selectedNotes = selected.filter((v) => notes.has(v));
 
   const flashOnce = (kind: "copy" | "link") => {
@@ -158,14 +185,36 @@ export function Reader({
   };
 
   const toggleMark = () =>
-    setMarks((all) =>
-      isMarked
-        ? all.filter((x) => !asMarks.some((m) => sameBookmark(x, m)))
-        : [
-            ...all,
-            ...asMarks.filter((m) => !all.some((x) => sameBookmark(x, m))),
-          ]
+    mutate(
+      ...asMarks.map((m) =>
+        isMarked
+          ? { type: "bookmark.remove" as const, range: m }
+          : { type: "bookmark.add" as const, bookmark: m }
+      )
     );
+
+  // One colour for the whole selection, if it has one.
+  const colors = new Set(selected.map((v) => highlights.get(v) ?? null));
+  const activeColor = colors.size === 1 ? [...colors][0] : null;
+  const highlight = (color: HighlightColor | null) =>
+    mutate(
+      ...selected.map((verse) => ({
+        type: "highlight.set" as const,
+        book: data.book,
+        chapter: data.chapter,
+        verse,
+        color,
+      }))
+    );
+
+  // A note belongs to one verse or one unbroken range.
+  const noteRange = runs.length === 1 ? asMarks[0] : null;
+  const myNote = noteRange
+    ? myNotes.find((n) => sameRange(n, noteRange))
+    : undefined;
+  const notesInSelection = myNotes.filter((n) =>
+    selected.some((v) => v >= n.verseStart && v <= n.verseEnd)
+  );
 
   const router = useRouter();
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -228,6 +277,7 @@ export function Reader({
           key={i}
           data-verse={seg.verse}
           data-selected={selected.includes(seg.verse) || undefined}
+          data-hl={highlights.get(seg.verse)}
           className="veni-seg-text"
         >
           {seg.startsVerse && (
@@ -250,6 +300,14 @@ export function Reader({
           {seg.text}
           {isLast && notes.has(seg.verse) && (
             <span className="veni-note-dot" aria-hidden />
+          )}
+          {isLast && myNotes.some((n) => n.verseEnd === seg.verse) && (
+            <NotebookPen
+              className="veni-my-note-mark"
+              size={14}
+              role="img"
+              aria-label={t.myNote}
+            />
           )}{" "}
         </span>
       );
@@ -358,6 +416,37 @@ export function Reader({
               ))}
             </div>
           )}
+          {!writing &&
+            notesInSelection.map((n) => (
+              <div
+                key={`${n.verseStart}-${n.verseEnd}`}
+                className="veni-note-panel veni-my-note"
+              >
+                <p>
+                  <strong>
+                    {n.verseStart === n.verseEnd
+                      ? n.verseStart
+                      : `${n.verseStart}-${n.verseEnd}`}
+                  </strong>{" "}
+                  {n.text}
+                </p>
+              </div>
+            ))}
+          {writing && noteRange && (
+            <NoteEditor
+              key={`${noteRange.verseStart}-${noteRange.verseEnd}`}
+              lang={lang}
+              range={noteRange}
+              note={myNote}
+              onDone={() => setWriting(false)}
+            />
+          )}
+          <HighlightPicker
+            lang={lang}
+            active={activeColor}
+            canClear={selected.some((v) => highlights.has(v))}
+            onPick={highlight}
+          />
           <div className="veni-actions-row">
             <strong className="veni-actions-ref">
               {formatVerses(data.book, data.chapter, selected, lang, true)}
@@ -386,6 +475,15 @@ export function Reader({
               )}
               <span>{isMarked ? t.bookmarked : t.bookmark}</span>
             </button>
+            {noteRange && (
+              <button
+                onClick={() => setWriting((w) => !w)}
+                aria-pressed={writing}
+              >
+                <NotebookPen size={20} aria-hidden />
+                <span>{t.myNote}</span>
+              </button>
+            )}
             {selectedNotes.length > 0 && (
               <button
                 onClick={() => setShowNote((s) => !s)}

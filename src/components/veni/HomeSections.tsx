@@ -3,15 +3,22 @@ import Link from "next/link";
 import { ArrowRight, Trash2 } from "lucide-react";
 import { formatVerses, passagePath, type Lang } from "@/features/bible";
 import { getStrings } from "./strings";
-import { sameBookmark, useBookmarks, useLastRead } from "./useLocal";
+import { mutate, useDeviceState } from "./libraryStore";
 
 export function ContinueReading({ lang }: { lang: Lang }) {
   const t = getStrings(lang);
-  const [last, , ready] = useLastRead();
+  const { library, ready } = useDeviceState();
+  const last = library.history[0];
   if (!ready || !last) return null;
   return (
     <section>
-      <Link href={last.path} className="veni-continue">
+      <Link
+        href={passagePath(
+          { book: last.book, chapter: last.chapter },
+          last.lang
+        )}
+        className="veni-continue"
+      >
         <span>
           <small>{t.continueReading}</small>
           <strong>
@@ -26,7 +33,8 @@ export function ContinueReading({ lang }: { lang: Lang }) {
 
 export function BookmarksList({ lang }: { lang: Lang }) {
   const t = getStrings(lang);
-  const [marks, setMarks, ready] = useBookmarks();
+  const { library, ready } = useDeviceState();
+  const marks = library.bookmarks;
   if (!ready) return null;
   return (
     <section>
@@ -58,9 +66,7 @@ export function BookmarksList({ lang }: { lang: Lang }) {
                   {label} <small>{m.lang.toUpperCase()}</small>
                 </Link>
                 <button
-                  onClick={() =>
-                    setMarks((all) => all.filter((x) => !sameBookmark(x, m)))
-                  }
+                  onClick={() => mutate({ type: "bookmark.remove", range: m })}
                   aria-label={`${t.clear}: ${label}`}
                 >
                   <Trash2 size={18} aria-hidden />

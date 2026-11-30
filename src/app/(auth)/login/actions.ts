@@ -4,6 +4,7 @@ import { signIn } from "@/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { hash } from "bcryptjs";
+import { afterSignIn } from "@/lib/redirect";
 
 export async function loginWithCredentials(
   prevState: { error?: string } | undefined,
@@ -29,7 +30,7 @@ export async function loginWithCredentials(
     throw error;
   }
 
-  redirect("/dashboard");
+  redirect(afterSignIn(formData.get("callbackUrl")));
 }
 
 export async function registerAccount(
@@ -65,7 +66,7 @@ export async function registerAccount(
   });
 
   await signIn("credentials", { email, password, redirect: false });
-  redirect("/dashboard");
+  redirect(afterSignIn(formData.get("callbackUrl")));
 }
 
 // Kept for future re-activation (requires enabling Resend provider in auth.ts first).

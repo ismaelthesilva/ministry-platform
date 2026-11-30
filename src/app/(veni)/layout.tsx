@@ -8,6 +8,8 @@ import {
 import { tokensToCss } from "@/features/design/tokens";
 import { ENABLED_LANGS } from "@/features/bible";
 import { Nav } from "@/components/veni/Nav";
+import { LibrarySync } from "@/components/veni/LibrarySync";
+import { sessionUserId } from "@/server/user/http";
 import {
   COOKIE,
   FONTS,
@@ -50,6 +52,7 @@ export default async function VeniLayout({
   children: React.ReactNode;
 }) {
   const jar = await cookies();
+  const userId = await sessionUserId();
   const accept = (await headers()).get("accept-language");
   const theme = pick(jar.get(COOKIE.theme)?.value, THEMES, "auto");
   const size = pick(jar.get(COOKIE.size)?.value, SIZES, "M");
@@ -69,6 +72,7 @@ export default async function VeniLayout({
       data-font={font}
     >
       <style>{tokensToCss()}</style>
+      <LibrarySync userId={userId} />
       <Nav defaultLang={lang} />
       <div className="veni-content">{children}</div>
     </div>
