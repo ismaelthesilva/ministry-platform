@@ -55,7 +55,7 @@ This platform provides a comprehensive Bible reading experience with three disti
 Three distinct reading plans with 366 days of content each:
 
 1. **Bible in 1 Year** - Chronological Bible reading plan
-2. **Prophetic Plan** - Bible + Ellen G. White commentary (Spirit of Prophecy)
+2. **Prophetic Plan** - Bible + a daily prophetic theme
 3. **Classical Plan** - Bible + Church Fathers and Classical Theologians commentary
 
 ### Progress Tracking

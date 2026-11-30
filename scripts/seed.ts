@@ -49,8 +49,7 @@ async function seedPlans() {
     {
       slug: "prophetic",
       title: "Plano Profético",
-      description:
-        "Bíblia + Comentários de Ellen G. White (Espírito de Profecia).",
+      description: "Bíblia + um tema profético para cada dia.",
       language: "br",
     },
     {
@@ -185,9 +184,7 @@ async function createSampleReadings() {
           title = `Criação e História - Dia ${dayNumber}`;
         } else if (plan.slug === "prophetic") {
           bible = `Gênesis ${dayNumber}`;
-          author = "Ellen G. White";
-          book = "Patriarcas e Profetas";
-          title = `Capítulo ${Math.ceil(dayNumber / 5)}`;
+          title = `Tema ${Math.ceil(dayNumber / 5)}`;
         } else if (plan.slug === "classic") {
           bible = `Gênesis ${dayNumber}`;
           author = "Santo Agostinho";

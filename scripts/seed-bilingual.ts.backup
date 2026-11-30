@@ -46,7 +46,7 @@ async function main() {
         slug: "prophetic",
         title: "Plano Profético",
         description:
-          "Bíblia + Comentários de Ellen G. White (Espírito de Profecia).",
+          "Bíblia + um tema profético para cada dia.",
         language: "pt",
       },
     });
@@ -80,7 +80,7 @@ async function main() {
       data: {
         slug: "prophetic",
         title: "Prophetic Plan",
-        description: "Bible + Ellen G. White Commentary (Spirit of Prophecy).",
+        description: "Bible + a daily prophetic theme.",
         language: "en",
       },
     });
@@ -131,7 +131,7 @@ async function main() {
           dateDisplay,
           bibleTextMain: bibleVerse || null,
           bibleTextDevo: null,
-          commentaryAuthor: book ? "Ellen G. White" : null,
+          commentaryAuthor: null,
           commentaryWork: book || null,
           commentaryRef: null,
           topic: title || null,
@@ -203,7 +203,7 @@ async function main() {
           dateDisplay,
           bibleTextMain: bibleTextMain || null,
           bibleTextDevo: bibleTextDevo || null,
-          commentaryAuthor: commentaryWork ? "Ellen G. White" : null,
+          commentaryAuthor: null,
           commentaryWork: commentaryWork || null,
           commentaryRef: commentaryRef || null,
           topic: null,

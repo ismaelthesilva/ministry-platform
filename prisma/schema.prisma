@@ -118,9 +118,9 @@ model DailyReading {
   // Bible reading (all plans)
   bible     String?  // e.g. "Genesis 1-3"
 
-  // Commentary fields (prophetic + classic only)
-  author    String?  // "Ellen G. White" or "Saint Augustine"
-  book      String?  // "Patriarchs and Prophets" or "Confessions"
+  // Daily theme (prophetic + classic); author and book are classic only
+  author    String?  // "Saint Augustine"
+  book      String?  // "Confessions"
   title     String?  // Chapter title or key theme
 
   progress  UserProgress[]

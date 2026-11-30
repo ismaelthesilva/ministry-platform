@@ -49,8 +49,7 @@ async function main() {
       data: {
         slug: "prophetic",
         title: "Plano Profético",
-        description:
-          "Bíblia + Comentários de Ellen G. White (Espírito de Profecia).",
+        description: "Bíblia + um tema profético para cada dia.",
         language: "br",
       },
     });
@@ -86,7 +85,7 @@ async function main() {
       data: {
         slug: "prophetic",
         title: "Prophetic Plan",
-        description: "Bible + Ellen G. White Commentary (Spirit of Prophecy).",
+        description: "Bible + a daily prophetic theme.",
         language: "en",
       },
     });
@@ -125,15 +124,13 @@ async function main() {
     const brPropheticCsv = parseCSV(path.join(scriptsDir, "br-prophetic.csv"));
     const brPropheticReadings = [];
     for (let i = 1; i < brPropheticCsv.length; i++) {
-      const [date, bible, book, title] = brPropheticCsv[i];
+      const [date, bible, , title] = brPropheticCsv[i];
       if (!date) continue;
       brPropheticReadings.push({
         planId: propheticBr.id,
         dayNumber: i,
         date,
         bible: bible || null,
-        author: book ? "Ellen G. White" : null,
-        book: book || null,
         title: title || null,
       });
     }
@@ -181,15 +178,13 @@ async function main() {
     const enPropheticCsv = parseCSV(path.join(scriptsDir, "en-prophetic.csv"));
     const enPropheticReadings = [];
     for (let i = 1; i < enPropheticCsv.length; i++) {
-      const [date, bible, book, title] = enPropheticCsv[i];
+      const [date, bible, , title] = enPropheticCsv[i];
       if (!date) continue;
       enPropheticReadings.push({
         planId: propheticEn.id,
         dayNumber: i,
         date,
         bible: bible || null,
-        author: book ? "Ellen G. White" : null,
-        book: book || null,
         title: title || null,
       });
     }
