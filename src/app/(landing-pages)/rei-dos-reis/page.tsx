@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
 export default function Page() {
-  const amazonLink = "https://www.amazon.com.br/dp/B082J64R4X";
+  const amazonLink =
+    "https://www.amazon.com/Retorno-Rei-dos-reis-Apocalipse/dp/1671940849";
   const videoId = "MEa3sf8DnUo";
 
   return (

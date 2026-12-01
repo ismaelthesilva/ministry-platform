@@ -18,7 +18,8 @@ const C = {
   white: "#FFFFFF",
 } as const;
 
-const amazonLink = "https://www.amazon.com/dp/B082LX6ZWZ";
+const amazonLink =
+  "https://www.amazon.com/Return-King-kings-beginning-Eternal/dp/1674082037";
 const videoId = "YOUR_VIDEO_ID";
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
@@ -1042,7 +1043,7 @@ export default function KingOfKingsPage() {
                       position: "relative",
                       width: "100%",
                       maxWidth: "260px",
-                      aspectRatio: "6/9",
+                      aspectRatio: "512/730",
                       margin: "0 auto 20px",
                       borderRadius: "2px",
                       overflow: "hidden",
@@ -1052,7 +1053,7 @@ export default function KingOfKingsPage() {
                     }}
                   >
                     <Image
-                      src="/ministry-images/book-king.jpg"
+                      src="/ministry-images/cover-king-v2.webp"
                       alt="The Return of the King of Kings — Book Cover by Ismael Silva"
                       fill
                       style={{ objectFit: "cover" }}
