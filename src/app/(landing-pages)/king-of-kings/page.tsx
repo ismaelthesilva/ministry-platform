@@ -19,7 +19,7 @@ const C = {
 } as const;
 
 const amazonLink =
-  "https://www.amazon.com/Return-King-kings-beginning-Eternal/dp/1674082037";
+  "https://www.amazon.com/Return-King-kings-beginning-Eternal-ebook/dp/B082LX6ZWZ";
 const videoId = "YOUR_VIDEO_ID";
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
