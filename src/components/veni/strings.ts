@@ -52,6 +52,8 @@ const pt = {
   guestIntro:
     "Seus favoritos e notas ficam neste aparelho. Entre para sincronizá-los entre aparelhos.",
   signIn: "Entrar ou criar conta",
+  signInOnly: "Entrar",
+  createAccount: "Criar conta",
   signOut: "Sair",
   signOutPending: (n: number) =>
     `${n} alterações ainda não sincronizadas. Sair mesmo assim e perdê-las?`,
@@ -210,6 +212,8 @@ const en: Strings = {
   guestIntro:
     "Your bookmarks and notes are saved on this device. Sign in to sync them across devices.",
   signIn: "Sign in or create account",
+  signInOnly: "Sign in",
+  createAccount: "Create account",
   signOut: "Sign out",
   signOutPending: (n: number) =>
     `${n} change(s) have not synced yet. Sign out anyway and lose them?`,
