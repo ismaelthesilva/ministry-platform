@@ -6,6 +6,9 @@ import { veniLang } from "@/server/veni/lang";
 import { parseReadings } from "@/features/plans/readings";
 import { bookSlug } from "@/features/bible";
 import { PlanView, type PlanDayView } from "@/components/veni/plans/PlanView";
+import { StudyPlanView } from "@/components/veni/plans/StudyPlanView";
+import { getStudyPlan } from "@/server/plans/study";
+import { sessionsByPart } from "@/features/plans/study-plan";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Reading plan · Veni Bible Study" };
@@ -17,7 +20,29 @@ export default async function PlanPage({
 }) {
   const lang = await veniLang();
   const slug = parsePlanSlug((await params).slug);
-  const plan = slug ? await getPlan(slug, lang) : null;
+  if (!slug) notFound();
+
+  if (slug === "revelation-study") {
+    const study = getStudyPlan();
+    return (
+      <StudyPlanView
+        lang={lang}
+        title={study.title}
+        description={study.description}
+        groups={sessionsByPart(study).map(({ part, sessions }) => ({
+          number: part.number,
+          title: part.title,
+          sessions: sessions.map((x) => ({
+            number: x.number,
+            title: x.title,
+            passage: x.passage.label,
+          })),
+        }))}
+      />
+    );
+  }
+
+  const plan = await getPlan(slug);
   if (!plan) notFound();
 
   const published = new Map(
@@ -33,7 +58,6 @@ export default async function PlanPage({
           ? `/bible/${lang}/${bookSlug(ref.book, lang)}/${ref.chapter}`
           : null,
     })),
-    commentary: [r.author, r.book, r.title].filter(Boolean).join(" · "),
   }));
 
   return (

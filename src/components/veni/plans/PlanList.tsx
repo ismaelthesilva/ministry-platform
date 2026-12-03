@@ -31,7 +31,13 @@ export function PlanList({
                 {current && <small>{t.yourPlan}</small>}
                 <strong>{p.title}</strong>
                 {p.description && <span>{p.description}</span>}
-                {done > 0 && <small>{t.daysDone(done, 365)}</small>}
+                {done > 0 && (
+                  <small>
+                    {p.kind === "sequential"
+                      ? t.sessionsDone(done, p.length)
+                      : t.daysDone(done, p.length)}
+                  </small>
+                )}
               </span>
               <ArrowRight size={22} aria-hidden />
             </Link>

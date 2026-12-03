@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { applyOp, applyOps, syncPlan, uploadOps } from "./ops";
+import { applyOp, applyOps, syncPlan, uploadOps, type LibraryOp } from "./ops";
 import { syncRequestSchema } from "./schemas";
-import { emptyLibrary, HISTORY_LIMIT, type PersonalNote } from "./types";
+import {
+  emptyLibrary,
+  HISTORY_LIMIT,
+  normalizePlanSlug,
+  type PersonalNote,
+} from "./types";
 
 const range = { book: "JHN", chapter: 3, verseStart: 16, verseEnd: 16 };
 const note = (text: string, day: number): PersonalNote => ({
@@ -56,10 +61,12 @@ describe("library operations", () => {
   });
 
   it("never lets guest data replace the account's plan", () => {
-    const account = { ...emptyLibrary(), plan: "classic" as const };
-    const guest = { ...emptyLibrary(), plan: "bible" as const };
-    expect(applyOps(account, uploadOps(guest)).plan).toBe("classic");
-    expect(applyOps(emptyLibrary(), uploadOps(guest)).plan).toBe("bible");
+    const account = { ...emptyLibrary(), plan: "revelation-study" as const };
+    const guest = { ...emptyLibrary(), plan: "bible-in-a-year" as const };
+    expect(applyOps(account, uploadOps(guest)).plan).toBe("revelation-study");
+    expect(applyOps(emptyLibrary(), uploadOps(guest)).plan).toBe(
+      "bible-in-a-year"
+    );
   });
 });
 
@@ -106,5 +113,31 @@ describe("sync request", () => {
     ["an unknown change", { type: "account.delete" }],
   ])("rejects %s", (_name, op) => {
     expect(valid(op)).toBe(false);
+  });
+});
+
+describe("plans", () => {
+  it("maps stored slugs to the current ones", () => {
+    expect(normalizePlanSlug("bible")).toBe("bible-in-a-year");
+    expect(normalizePlanSlug("bible-in-a-year")).toBe("bible-in-a-year");
+    expect(normalizePlanSlug("revelation-study")).toBe("revelation-study");
+    expect(normalizePlanSlug("prophetic")).toBeNull();
+    expect(normalizePlanSlug("classic")).toBeNull();
+    expect(normalizePlanSlug("nope")).toBeNull();
+    expect(normalizePlanSlug(undefined)).toBeNull();
+  });
+
+  it("marks a study session done and undone, without duplicates", () => {
+    const at = "2026-12-01T10:00:00.000Z";
+    const add: LibraryOp = {
+      type: "progress.add",
+      progress: { plan: "revelation-study", day: 5, at },
+    };
+    const once = applyOps(emptyLibrary(), [add, add]);
+    expect(once.progress).toHaveLength(1);
+    const none = applyOps(once, [
+      { type: "progress.remove", plan: "revelation-study", day: 5 },
+    ]);
+    expect(none.progress).toEqual([]);
   });
 });

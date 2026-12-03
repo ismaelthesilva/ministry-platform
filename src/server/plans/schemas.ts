@@ -5,6 +5,9 @@ export const planSummarySchema = z.object({
   slug: z.enum(PLAN_SLUGS),
   title: z.string(),
   description: z.string().nullable(),
+  kind: z.enum(["calendar", "sequential"]),
+  /** Days (calendar plan) or sessions (sequential plan). */
+  length: z.number().int().positive(),
 });
 export type PlanSummary = z.infer<typeof planSummarySchema>;
 
@@ -12,9 +15,6 @@ export const planReadingSchema = z.object({
   day: z.number().int().positive(),
   date: z.string(),
   bible: z.string().nullable(),
-  author: z.string().nullable(),
-  book: z.string().nullable(),
-  title: z.string().nullable(),
 });
 export type PlanReading = z.infer<typeof planReadingSchema>;
 

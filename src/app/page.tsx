@@ -7,7 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Heart,
   Mail,
@@ -43,14 +43,6 @@ interface Book {
 
 export default function Page() {
   const { t, tObj } = useLanguage();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-    return () => setMounted(false);
-  }, []);
-
   // Helper function to extract YouTube video ID from URL
   const getYouTubeVideoId = (url: string): string => {
     const regex = /(?:youtube\.com\/watch\?v=|youtu\.be\/)([^&\n?#]+)/;
@@ -88,19 +80,6 @@ export default function Page() {
   return (
     <div className="min-h-screen bg-heavenly relative overflow-hidden">
       <Navbar />
-
-      {/* Floating Call-to-Action Button */}
-      <div className="fixed bottom-8 right-8 z-50">
-        <Button
-          asChild
-          className="group bg-gradient-to-r from-purple-600 via-blue-600 to-purple-600 hover:from-purple-700 hover:via-blue-700 hover:to-purple-700 text-white px-6 py-3 text-base font-semibold shadow-2xl border-0 rounded-full animate-divine-pulse transform hover:scale-110 transition-all duration-300"
-        >
-          <a href="/Revelation" className="flex items-center">
-            <BookOpen className="h-5 w-5 mr-2 group-hover:animate-pulse" />
-            {mounted ? t("navbar.revelation") : "Apocalipse"}
-          </a>
-        </Button>
-      </div>
 
       {/* Floating Starfall Elements for Heavenly Atmosphere */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -279,11 +258,14 @@ export default function Page() {
                   asChild
                   className="bg-gradient-to-r from-yellow-400 to-yellow-300 hover:from-yellow-500 hover:to-yellow-400 text-gray-900 px-10 py-4 text-lg font-bold shadow-2xl border-0 animate-divine-pulse transform hover:scale-105 transition-all duration-300"
                 >
-                  <a href="#revelation" className="flex items-center">
+                  <Link
+                    href="/bible/plans/revelation-study"
+                    className="flex items-center"
+                  >
                     <BookOpen className="h-6 w-6 mr-3" />
                     {t("home.promise.declaration.cta", "Study Revelation")}
                     <Sparkles className="h-6 w-6 ml-3" />
-                  </a>
+                  </Link>
                 </Button>
               </div>
             </div>

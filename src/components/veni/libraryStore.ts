@@ -13,7 +13,11 @@ import {
   type LibraryOp,
 } from "@/features/library/ops";
 import { MAX_OPS_PER_REQUEST } from "@/features/library/schemas";
-import { emptyLibrary, type Library } from "@/features/library/types";
+import {
+  emptyLibrary,
+  normalizePlanSlug,
+  type Library,
+} from "@/features/library/types";
 
 const KEY = "veni:library";
 /** Bookmarks saved by the first release, before there was a library. */
@@ -59,6 +63,40 @@ function legacyBookmarks(): Library["bookmarks"] {
   }
 }
 
+/** Old plan slugs become the current ones; plans that were removed are dropped. */
+export function migrateLibraryPlans(lib: Library): Library {
+  const progress: Library["progress"] = [];
+  for (const p of Array.isArray(lib.progress) ? lib.progress : []) {
+    const plan = normalizePlanSlug(p?.plan);
+    if (!plan || !(p.day >= 1)) continue;
+    if (!progress.some((x) => x.plan === plan && x.day === p.day)) {
+      progress.push({ ...p, plan });
+    }
+  }
+  return { ...lib, progress, plan: normalizePlanSlug(lib.plan) };
+}
+
+function migrateOutbox(outbox: Queued[]): Queued[] {
+  return outbox.flatMap((q) => {
+    const op = q?.op;
+    if (!op) return [];
+    if (op.type === "progress.add") {
+      const plan = normalizePlanSlug(op.progress?.plan);
+      return plan
+        ? [{ ...q, op: { ...op, progress: { ...op.progress, plan } } }]
+        : [];
+    }
+    if (op.type === "progress.remove") {
+      const plan = normalizePlanSlug(op.plan);
+      return plan ? [{ ...q, op: { ...op, plan } }] : [];
+    }
+    if (op.type === "plan.select") {
+      return [{ ...q, op: { ...op, plan: normalizePlanSlug(op.plan) } }];
+    }
+    return [q];
+  });
+}
+
 export function parseState(raw: string | null): DeviceState {
   if (raw === null) {
     const state = fresh();
@@ -71,8 +109,8 @@ export function parseState(raw: string | null): DeviceState {
     const v = JSON.parse(raw) as Partial<DeviceState>;
     return {
       owner: v.owner ?? null,
-      library: { ...emptyLibrary(), ...v.library },
-      outbox: Array.isArray(v.outbox) ? v.outbox : [],
+      library: migrateLibraryPlans({ ...emptyLibrary(), ...v.library }),
+      outbox: migrateOutbox(Array.isArray(v.outbox) ? v.outbox : []),
     };
   } catch {
     return fresh(); // corrupt value

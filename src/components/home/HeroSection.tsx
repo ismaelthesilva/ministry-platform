@@ -77,16 +77,16 @@ export default function HeroSection() {
           {t("home.hero.subtitle")}
         </p>
 
-        {/* Primary CTA - Bible Tracker */}
+        {/* Primary CTA - Veni Bible Study */}
         <div className="space-y-4 mb-8">
           <Button
             asChild
             size="lg"
             className="group bg-gradient-to-r from-green-600 via-emerald-600 to-green-600 hover:from-green-700 hover:via-emerald-700 hover:to-green-700 text-white px-12 py-6 text-xl font-bold shadow-2xl border-0 transform hover:scale-105 transition-all duration-300"
           >
-            <Link href="/dashboard" className="flex items-center gap-3">
+            <Link href="/bible" className="flex items-center gap-3">
               <BookOpen className="h-6 w-6 group-hover:animate-pulse" />
-              {t("home.hero.cta")}
+              {t("navbar.veni", "Veni Bible Study")}
               <Sparkles className="h-6 w-6 group-hover:animate-pulse" />
             </Link>
           </Button>

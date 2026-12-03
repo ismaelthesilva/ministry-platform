@@ -17,6 +17,6 @@ describe("afterSignIn", () => {
     "",
     null,
   ])("ignores %s", (value) => {
-    expect(afterSignIn(value)).toBe("/dashboard");
+    expect(afterSignIn(value)).toBe("/bible");
   });
 });

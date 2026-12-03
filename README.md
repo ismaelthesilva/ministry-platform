@@ -166,19 +166,17 @@ ministry-platform/
 │   ├── schema.prisma          # Database schema
 │   └── migrations/            # Migration history
 ├── scripts/
-│   └── seed-bilingual.ts      # Database seeding script
+│   └── seed-plans.ts          # Seeds the Bible in a Year plan
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/
 │   │   │   └── login/         # Authentication pages
 │   │   ├── api/
 │   │   │   └── auth/          # NextAuth API routes
-│   │   ├── bible-tracker/     # Bible tracker feature
-│   │   │   ├── page.tsx       # Main tracker page
-│   │   │   └── actions.ts     # Server actions
+│   │   ├── (veni)/bible/      # Veni Bible Study (reader, plans, library)
 │   │   └── page.tsx           # Homepage
 │   ├── components/
-│   │   ├── bible-tracker/     # Feature components
+│   │   ├── veni/              # Veni Bible Study components
 │   │   ├── ui/                # Shadcn components
 │   │   └── home/              # Homepage sections
 │   ├── lib/
