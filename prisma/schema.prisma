@@ -25,14 +25,14 @@ model User {
   age               Int?
   favBook           String?   // Favorite Bible book
   favVerse          String?   // Favorite Bible verse
-  selectedPlanId    String?
+  selectedPlan      String?   // Veni plan slug: "bible-in-a-year" | "revelation-study"
   preferredLanguage String    @default("br") // "br" or "en"
   
   // Relations
   accounts          Account[]
   sessions          Session[]
   Authenticators    Authenticator[]
-  progress          UserProgress[]
+  planProgress      PlanProgress[]
   bookmarks         Bookmark[]
   highlights        Highlight[]
   personalNotes     PersonalNote[]
@@ -95,14 +95,16 @@ model Authenticator {
   @@unique([userId, credentialID])
 }
 
+// Bible in a Year: one English plan, one row per day. (Revelation Bible Study
+// is not stored here: it is read from content/plans/revelation-bible-study.en.json.)
 model Plan {
   id          String         @id @default(cuid())
-  slug        String         // 'bible', 'prophetic', 'classic'
+  slug        String         // "bible-in-a-year"
   title       String
   description String?
-  language    String         @default("en") // "en" or "br"
+  language    String         @default("en")
   readings    DailyReading[]
-  
+
   @@unique([slug, language])
   @@index([language])
 }
@@ -110,37 +112,14 @@ model Plan {
 model DailyReading {
   id        String   @id @default(cuid())
   planId    String
-  plan      Plan     @relation(fields: [planId], references: [id])
+  plan      Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
 
   dayNumber Int      // 1-365
   date      String   // e.g. "01-Jan"
-
-  // Bible reading (all plans)
   bible     String?  // e.g. "Genesis 1-3"
-
-  // Daily theme (prophetic + classic); author and book are classic only
-  author    String?  // "Saint Augustine"
-  book      String?  // "Confessions"
-  title     String?  // Chapter title or key theme
-
-  progress  UserProgress[]
 
   @@unique([planId, dayNumber], name: "planId_dayNumber")
   @@index([planId, dayNumber])
-}
-
-model UserProgress {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  
-  readingId String
-  reading   DailyReading @relation(fields: [readingId], references: [id])
-
-  completedAt DateTime @default(now())
-
-  @@unique([userId, readingId])
-  @@index([userId])
 }
 
 
@@ -352,4 +331,20 @@ model MorphCode {
 
   @@unique([sourceId, code])
   @@index([code])
+}
+
+// One finished day (calendar plan) or session (sequential plan). Keyed by the
+// plan's slug, so it works for plans stored in the database and for plans read
+// from content files.
+model PlanProgress {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  plan        String   // "bible-in-a-year" | "revelation-study"
+  day         Int      // day 1-365, or session 1-42
+  completedAt DateTime @default(now())
+
+  @@unique([userId, plan, day])
+  @@index([userId])
 }

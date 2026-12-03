@@ -1,50 +1,68 @@
 import "server-only";
 import prisma from "@/lib/prisma";
-import { PLAN_SLUGS, type PlanSlug } from "@/features/library/types";
-import type { Lang } from "@/features/bible";
+import {
+  PLAN_KINDS,
+  PLAN_LENGTHS,
+  PLAN_SLUGS,
+  normalizePlanSlug,
+  type PlanSlug,
+} from "@/features/library/types";
+import { getStudyPlan } from "./study";
 import type { PlanDetail, PlanSummary } from "./schemas";
 
-/** The tracker's tables say "br" for Portuguese. */
-const dbLanguage = (lang: Lang) => (lang === "pt" ? "br" : "en");
+/** Release 1 is English only: plan rows are stored with language "en". */
+const PLAN_LANGUAGE = "en";
 
+/** Current slugs only. Old ones ("bible", "prophetic", "classic") are not plans. */
 export const parsePlanSlug = (value: string): PlanSlug | null =>
   (PLAN_SLUGS as readonly string[]).includes(value)
-    ? (value as PlanSlug)
+    ? normalizePlanSlug(value)
     : null;
 
-export async function listPlans(lang: Lang): Promise<PlanSummary[]> {
-  const rows = await prisma.plan.findMany({
-    where: { language: dbLanguage(lang) },
-    select: { slug: true, title: true, description: true },
+const summary = (
+  slug: PlanSlug,
+  title: string,
+  description: string | null
+): PlanSummary => ({
+  slug,
+  title,
+  description,
+  kind: PLAN_KINDS[slug],
+  length: PLAN_LENGTHS[slug],
+});
+
+export async function listPlans(): Promise<PlanSummary[]> {
+  const year = await prisma.plan.findFirst({
+    where: { slug: "bible-in-a-year", language: PLAN_LANGUAGE },
+    select: { title: true, description: true },
   });
-  return PLAN_SLUGS.flatMap((slug) => {
-    const row = rows.find((r) => r.slug === slug);
-    return row
-      ? [{ slug, title: row.title, description: row.description }]
-      : [];
-  });
+  const study = getStudyPlan();
+  return [
+    ...(year ? [summary("bible-in-a-year", year.title, year.description)] : []),
+    summary("revelation-study", study.title, study.description),
+  ];
 }
 
+/** The calendar plan, with a reading for each day. */
 export async function getPlan(
-  slug: PlanSlug,
-  lang: Lang
-): Promise<PlanDetail | null> {
+  slug: PlanSlug
+): Promise<(PlanDetail & { slug: "bible-in-a-year" }) | null> {
+  if (slug !== "bible-in-a-year") return null;
   const plan = await prisma.plan.findFirst({
-    where: { slug, language: dbLanguage(lang) },
+    where: { slug, language: PLAN_LANGUAGE },
     include: { readings: { orderBy: { dayNumber: "asc" } } },
   });
   if (!plan) return null;
   return {
-    slug,
+    slug: "bible-in-a-year",
     title: plan.title,
     description: plan.description,
+    kind: PLAN_KINDS[slug],
+    length: PLAN_LENGTHS[slug],
     readings: plan.readings.map((r) => ({
       day: r.dayNumber,
       date: r.date,
       bible: r.bible,
-      author: r.author,
-      book: r.book,
-      title: r.title,
     })),
   };
 }

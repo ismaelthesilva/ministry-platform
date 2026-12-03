@@ -64,8 +64,6 @@ const Navbar: React.FC = () => {
         } else {
           setActiveSection(hash.substring(1)); // remove #
         }
-      } else if (path === "/Revelation") {
-        setActiveSection("revelation");
       } else {
         setActiveSection("");
       }
@@ -107,11 +105,6 @@ const Navbar: React.FC = () => {
       icon: <Book className="h-4 w-4" />,
     },
     {
-      name: t("navbar.revelation", "Revelation"),
-      href: "/Revelation",
-      icon: <Book className="h-4 w-4" />,
-    },
-    {
       name: t("navbar.about", "About"),
       href: "/about",
       icon: <User className="h-4 w-4" />,
@@ -141,11 +134,6 @@ const Navbar: React.FC = () => {
     {
       name: t("navbar.books", "Books"),
       href: "/#books",
-      icon: <Book className="h-4 w-4" />,
-    },
-    {
-      name: t("navbar.revelation", "Revelation"),
-      href: "/Revelation",
       icon: <Book className="h-4 w-4" />,
     },
   ];
@@ -338,19 +326,13 @@ const Navbar: React.FC = () => {
             <div className="flex items-center space-x-2 ml-4">
               <LanguageSwitcher />
             </div>
-            <div className="ml-4">
-              <Button
-                asChild
-                className="bg-green-600 hover:bg-green-700 text-white font-bold px-4 py-2 rounded-lg flex items-center space-x-2"
-              >
-                <Link href="/dashboard">
-                  <BookOpen className="h-4 w-4" />
-                  <span>
-                    {mounted ? t("navbar.bibleTracker", "Bible Tracker") : ""}
-                  </span>
-                </Link>
-              </Button>
-            </div>
+            <Link
+              href="/bible"
+              className="ml-2 flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-100"
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>{mounted ? t("navbar.veni", "Veni Bible Study") : ""}</span>
+            </Link>
           </div>
           {/* Mobile Navigation */}
           <div className="md:hidden flex items-center space-x-2">
@@ -392,22 +374,16 @@ const Navbar: React.FC = () => {
                       </Link>
                     )
                   )}
-                  <div className="pt-4 px-4">
-                    <Button
-                      asChild
-                      className="w-full bg-green-600 hover:bg-green-700 text-white font-bold flex items-center justify-center space-x-2 py-6 rounded-xl"
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <Link href="/dashboard">
-                        <BookOpen className="h-5 w-5" />
-                        <span className="text-lg">
-                          {mounted
-                            ? t("navbar.bibleTracker", "Bible Tracker")
-                            : ""}
-                        </span>
-                      </Link>
-                    </Button>
-                  </div>
+                  <Link
+                    href="/bible"
+                    onClick={() => setIsOpen(false)}
+                    className="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-gray-100"
+                  >
+                    <BookOpen className="h-4 w-4" />
+                    <span className="font-medium">
+                      {mounted ? t("navbar.veni", "Veni Bible Study") : ""}
+                    </span>
+                  </Link>
                 </div>
               </SheetContent>
             </Sheet>

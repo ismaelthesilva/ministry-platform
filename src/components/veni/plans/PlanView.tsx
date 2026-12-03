@@ -16,7 +16,6 @@ import { getStrings } from "../strings";
 export interface PlanDayView {
   day: number;
   parts: { label: string; href: string | null }[];
-  commentary: string;
 }
 
 const locale = (lang: Lang) => (lang === "pt" ? "pt-BR" : "en");
@@ -123,9 +122,6 @@ export function PlanView({
               {t.today} · {dateLabel(today.day, lang)}
             </small>
             {passages(today)}
-            {today.commentary && (
-              <span className="veni-muted">{today.commentary}</span>
-            )}
           </div>
           {check(today)}
         </section>
@@ -184,9 +180,6 @@ export function PlanView({
               <div>
                 <small>{dateLabel(d.day, lang)}</small>
                 {passages(d)}
-                {d.commentary && (
-                  <span className="veni-muted">{d.commentary}</span>
-                )}
               </div>
               {check(d)}
             </li>

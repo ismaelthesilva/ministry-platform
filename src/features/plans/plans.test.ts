@@ -32,22 +32,19 @@ describe("parseReadings", () => {
     expect(parseReadings("")).toEqual([]);
   });
 
-  it.each(["en-bible.csv", "en-prophetic.csv", "en-classic.csv"])(
-    "links every passage in %s",
-    (file) => {
-      const [, ...rows] = fs
-        .readFileSync(path.resolve("scripts", file), "utf8")
-        .split("\n")
-        .filter((l) => l.trim());
-      const unlinked = rows.flatMap((row) =>
-        parseReadings(row.split(",")[1]?.trim() ?? "")
-          .filter((p) => !p.ref)
-          .map((p) => p.label)
-      );
-      // A mistake in the plan data itself: 2 Kings has 25 chapters.
-      expect(unlinked.filter((l) => l !== "2 Kings 33-36")).toEqual([]);
-    }
-  );
+  it.each(["en-bible.csv"])("links every passage in %s", (file) => {
+    const [, ...rows] = fs
+      .readFileSync(path.resolve("scripts", file), "utf8")
+      .split("\n")
+      .filter((l) => l.trim());
+    const unlinked = rows.flatMap((row) =>
+      parseReadings(row.split(",")[1]?.trim() ?? "")
+        .filter((p) => !p.ref)
+        .map((p) => p.label)
+    );
+    expect(rows).toHaveLength(365);
+    expect(unlinked).toEqual([]);
+  });
 });
 
 describe("calendar", () => {

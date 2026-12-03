@@ -18,9 +18,9 @@ export const metadata: Metadata = {
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
   ),
-  title: "Ismael Silva Ministry | Biblical Studies & Revelation Research",
+  title: "Ismael Silva Ministry | Veni Bible Study",
   description:
-    "Comprehensive biblical studies, Revelation chapter-by-chapter analysis, and ministry resources in English and Portuguese.",
+    "Veni Bible Study: read the Veni Bible Translation, follow a Bible-in-a-year plan or study Revelation session by session, with ministry resources in English and Portuguese.",
   keywords: [
     "Bible study",
     "Revelation",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://ismaelsilva.org",
     title: "Ismael Silva Ministry",
-    description: "Biblical studies and Revelation research platform",
+    description: "Veni Bible Study and the Veni Bible Translation",
     siteName: "Ismael Silva Ministry",
     images: [
       {
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Ismael Silva Ministry",
-    description: "Biblical studies and Revelation research",
+    description: "Veni Bible Study and the Veni Bible Translation",
     images: ["/logo-ministry1.png"],
     creator: "@ismaethesilva",
   },

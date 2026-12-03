@@ -88,7 +88,13 @@ export function MeView({
           <>
             <p>{t.guestIntro}</p>
             <Link href="/login?callbackUrl=/bible/me" className="veni-button">
-              {t.signIn}
+              {t.signInOnly}
+            </Link>{" "}
+            <Link
+              href="/login?mode=register&callbackUrl=/bible/me"
+              className="veni-button"
+            >
+              {t.createAccount}
             </Link>
           </>
         ) : (

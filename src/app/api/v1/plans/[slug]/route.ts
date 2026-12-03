@@ -9,7 +9,7 @@ export async function GET(
   ctx: { params: Promise<{ slug: string }> }
 ) {
   const slug = parsePlanSlug((await ctx.params).slug);
-  const plan = slug ? await getPlan(slug, "en") : null;
+  const plan = slug ? await getPlan(slug) : null;
   if (!plan) return jsonError(404, "Unknown plan.");
   return jsonOk(planSchema.parse(plan));
 }

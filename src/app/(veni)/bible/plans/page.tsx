@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Reading plans · Veni Bible Study" }
 export default async function PlansPage() {
   const lang = await veniLang();
   const t = getStrings(lang);
-  const plans = await listPlans(lang);
+  const plans = await listPlans();
   return (
     <main id="text" className="veni-page">
       <header className="veni-page-head">
@@ -20,6 +20,7 @@ export default async function PlansPage() {
         </div>
       </header>
       <PlanList plans={plans} lang={lang} />
+      <p className="veni-muted veni-plans-more">{t.moreStudyPlans}</p>
     </main>
   );
 }

@@ -3,11 +3,11 @@ import prisma from "@/lib/prisma";
 import {
   HIGHLIGHT_COLORS,
   HISTORY_LIMIT,
-  PLAN_SLUGS,
+  normalizePlanSlug,
+  PLAN_LENGTHS,
   type HighlightColor,
   type Library,
   type PlanProgress,
-  type PlanSlug,
 } from "@/features/library/types";
 import type { LibraryOp } from "@/features/library/ops";
 import type { Lang } from "@/features/bible";
@@ -17,9 +17,6 @@ import type { Lang } from "@/features/bible";
  * caller must take from the session, never from the request body.
  */
 
-const isSlug = (s: string): s is PlanSlug =>
-  (PLAN_SLUGS as readonly string[]).includes(s);
-
 /** A date from a device, never later than now (guards against wrong clocks). */
 const clamp = (iso: string) => new Date(Math.min(Date.parse(iso), Date.now()));
 
@@ -28,7 +25,7 @@ export async function getLibrary(userId: string): Promise<Library> {
     await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
-        select: { selectedPlanId: true },
+        select: { selectedPlan: true },
       }),
       prisma.bookmark.findMany({
         where: { userId },
@@ -44,37 +41,22 @@ export async function getLibrary(userId: string): Promise<Library> {
         orderBy: { updatedAt: "desc" },
         take: HISTORY_LIMIT,
       }),
-      prisma.userProgress.findMany({
+      prisma.planProgress.findMany({
         where: { userId },
-        select: {
-          completedAt: true,
-          reading: {
-            select: { dayNumber: true, plan: { select: { slug: true } } },
-          },
-        },
+        select: { plan: true, day: true, completedAt: true },
         orderBy: { completedAt: "asc" },
       }),
     ]);
 
-  const selected = user?.selectedPlanId
-    ? await prisma.plan.findUnique({
-        where: { id: user.selectedPlanId },
-        select: { slug: true },
-      })
-    : null;
-
-  // The tracker stores progress per language; one entry per plan day here.
   const days = new Map<string, PlanProgress>();
   for (const p of progress) {
-    const { slug } = p.reading.plan;
-    if (!isSlug(slug)) continue;
-    const key = `${slug}:${p.reading.dayNumber}`;
-    if (!days.has(key))
-      days.set(key, {
-        plan: slug,
-        day: p.reading.dayNumber,
-        at: p.completedAt.toISOString(),
-      });
+    const plan = normalizePlanSlug(p.plan);
+    if (!plan) continue;
+    days.set(`${plan}:${p.day}`, {
+      plan,
+      day: p.day,
+      at: p.completedAt.toISOString(),
+    });
   }
 
   return {
@@ -109,7 +91,7 @@ export async function getLibrary(userId: string): Promise<Library> {
       at: h.updatedAt.toISOString(),
     })),
     progress: [...days.values()],
-    plan: selected && isSlug(selected.slug) ? selected.slug : null,
+    plan: normalizePlanSlug(user?.selectedPlan),
   };
 }
 
@@ -177,69 +159,33 @@ async function applyOne(userId: string, op: LibraryOp) {
     }
     case "progress.add": {
       const { plan, day, at } = op.progress;
-      const readings = await prisma.dailyReading.findMany({
-        where: { dayNumber: day, plan: { slug: plan } },
-        select: { id: true, plan: { select: { language: true } } },
-      });
-      if (readings.length === 0) return;
-      const done = await prisma.userProgress.count({
-        where: { userId, readingId: { in: readings.map((r) => r.id) } },
-      });
-      if (done > 0) return;
-      // Write to the language the reader already uses, so the tracker agrees.
-      const language = await planLanguage(userId);
-      const reading =
-        readings.find((r) => r.plan.language === language) ?? readings[0];
-      await prisma.userProgress.createMany({
-        data: { userId, readingId: reading.id, completedAt: clamp(at) },
+      if (day > PLAN_LENGTHS[plan]) return;
+      await prisma.planProgress.createMany({
+        data: { userId, plan, day, completedAt: clamp(at) },
         skipDuplicates: true,
       });
       return;
     }
     case "progress.remove":
-      // Both languages, or the day would come back on the next read.
-      await prisma.userProgress.deleteMany({
-        where: {
-          userId,
-          reading: { dayNumber: op.day, plan: { slug: op.plan } },
-        },
+      await prisma.planProgress.deleteMany({
+        where: { userId, plan: op.plan, day: op.day },
       });
       return;
     case "plan.select": {
-      const user = await prisma.user.findUnique({
-        where: { id: userId },
-        select: { selectedPlanId: true },
-      });
-      if (op.onlyIfNone && user?.selectedPlanId) return;
-      let selectedPlanId: string | null = null;
-      if (op.plan) {
-        const language = await planLanguage(userId);
-        const plans = await prisma.plan.findMany({ where: { slug: op.plan } });
-        const plan = plans.find((p) => p.language === language) ?? plans[0];
-        if (!plan) return;
-        selectedPlanId = plan.id;
+      if (op.onlyIfNone) {
+        const user = await prisma.user.findUnique({
+          where: { id: userId },
+          select: { selectedPlan: true },
+        });
+        if (user?.selectedPlan) return;
       }
       await prisma.user.update({
         where: { id: userId },
-        data: { selectedPlanId },
+        data: { selectedPlan: op.plan },
       });
       return;
     }
   }
-}
-
-/** Language of the reader's current tracker plan; English for new readers. */
-async function planLanguage(userId: string): Promise<string> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { selectedPlanId: true },
-  });
-  if (!user?.selectedPlanId) return "en";
-  const plan = await prisma.plan.findUnique({
-    where: { id: user.selectedPlanId },
-    select: { language: true },
-  });
-  return plan?.language ?? "en";
 }
 
 /** Applies operations in order. Each one is idempotent, so retries are safe. */

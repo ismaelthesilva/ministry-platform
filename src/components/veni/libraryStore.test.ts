@@ -1,7 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { applyOps, type LibraryOp } from "@/features/library/ops";
 import { emptyLibrary, type Library } from "@/features/library/types";
-import { clearDevice, connect, mutate, readState } from "./libraryStore";
+import {
+  clearDevice,
+  connect,
+  mutate,
+  parseState,
+  readState,
+} from "./libraryStore";
 
 const bookmark = (verse: number): LibraryOp => ({
   type: "bookmark.add",
@@ -125,5 +131,44 @@ describe("library store", () => {
       library: emptyLibrary(),
       outbox: [],
     });
+  });
+});
+
+describe("stored state from earlier versions", () => {
+  it("maps the old Bible plan and drops removed plans, without crashing", () => {
+    const at = "2026-03-01T10:00:00.000Z";
+    const raw = JSON.stringify({
+      owner: null,
+      library: {
+        ...emptyLibrary(),
+        plan: "prophetic",
+        progress: [
+          { plan: "bible", day: 3, at },
+          { plan: "bible", day: 3, at },
+          { plan: "classic", day: 4, at },
+          { plan: "prophetic", day: 5, at },
+          { plan: "revelation-study", day: 2, at },
+        ],
+      },
+      outbox: [
+        {
+          id: "a",
+          op: { type: "progress.add", progress: { plan: "bible", day: 9, at } },
+        },
+        { id: "b", op: { type: "progress.remove", plan: "classic", day: 1 } },
+        { id: "c", op: { type: "plan.select", plan: "bible" } },
+      ],
+    });
+    const state = parseState(raw);
+    expect(state.library.plan).toBeNull();
+    expect(state.library.progress.map((p) => `${p.plan}:${p.day}`)).toEqual([
+      "bible-in-a-year:3",
+      "revelation-study:2",
+    ]);
+    expect(state.outbox.map((q) => q.id)).toEqual(["a", "c"]);
+    expect(state.outbox[0].op).toMatchObject({
+      progress: { plan: "bible-in-a-year" },
+    });
+    expect(state.outbox[1].op).toMatchObject({ plan: "bible-in-a-year" });
   });
 });

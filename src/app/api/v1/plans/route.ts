@@ -5,5 +5,5 @@ export const dynamic = "force-dynamic";
 
 /** Release 1 is English only. */
 export async function GET() {
-  return jsonOk({ plans: await listPlans("en") });
+  return jsonOk({ plans: await listPlans() });
 }

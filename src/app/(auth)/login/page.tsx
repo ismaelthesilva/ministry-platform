@@ -1,6 +1,11 @@
 "use client";
 
-import { useActionState, useState, useSyncExternalStore } from "react";
+import {
+  useActionState,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useFormStatus } from "react-dom";
 // Future providers (kept for re-activation):
 // import { signIn as signInWebAuthn } from "next-auth/webauthn";
@@ -47,6 +52,12 @@ function CallbackUrl() {
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
+  // `/login?mode=register` opens on the sign-up form.
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("mode") === "register")
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setMode("register");
+  }, []);
   const [loginState, loginDispatch] = useActionState(
     loginWithCredentials,
     undefined
@@ -233,7 +244,8 @@ export default function LoginPage() {
       </Card>
 
       <p className="mt-6 text-xs text-muted-foreground text-center max-w-xs">
-        This platform is restricted to registered members of the Ministry.
+        An account is optional. It syncs your bookmarks, notes and reading
+        progress across devices.
       </p>
     </div>
   );

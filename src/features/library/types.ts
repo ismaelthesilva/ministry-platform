@@ -8,8 +8,36 @@ import type { BookId, Lang } from "@/features/bible";
 export const HIGHLIGHT_COLORS = ["yellow", "green", "blue", "pink"] as const;
 export type HighlightColor = (typeof HIGHLIGHT_COLORS)[number];
 
-export const PLAN_SLUGS = ["bible", "prophetic", "classic"] as const;
+export const PLAN_SLUGS = ["bible-in-a-year", "revelation-study"] as const;
 export type PlanSlug = (typeof PLAN_SLUGS)[number];
+
+/** Calendar plans follow the date (day 1-365); sequential plans are at the reader's pace. */
+export const PLAN_KINDS: Record<PlanSlug, "calendar" | "sequential"> = {
+  "bible-in-a-year": "calendar",
+  "revelation-study": "sequential",
+};
+
+/** How many days or sessions each plan has. */
+export const PLAN_LENGTHS: Record<PlanSlug, number> = {
+  "bible-in-a-year": 365,
+  "revelation-study": 42,
+};
+
+/** Slugs stored by earlier versions. "prophetic" and "classic" no longer exist. */
+const LEGACY_PLAN_SLUGS: Record<string, PlanSlug | null> = {
+  bible: "bible-in-a-year",
+  prophetic: null,
+  classic: null,
+};
+
+/** A stored slug as a current one; null when the plan is gone or unknown. */
+export function normalizePlanSlug(value: unknown): PlanSlug | null {
+  if (typeof value !== "string") return null;
+  if ((PLAN_SLUGS as readonly string[]).includes(value)) {
+    return value as PlanSlug;
+  }
+  return LEGACY_PLAN_SLUGS[value] ?? null;
+}
 
 export const MAX_NOTE_LENGTH = 5000;
 /** How many chapters "recently read" keeps. */

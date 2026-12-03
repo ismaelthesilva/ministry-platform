@@ -28,7 +28,9 @@ npm run db:migrate   # Run Prisma migrations
 npm run db:generate  # Generate Prisma client
 npm run db:push      # Push schema without migration
 npm run db:studio    # Open Prisma GUI
-npm run db:seed      # Seed the database
+npm run db:seed-plans    # Seed the Bible in a Year plan (safe to re-run)
+npm run db:import-vbt    # Import VBT (Revelation); add -- --publish to publish
+npm run db:import-bsb    # Import BSB (all books except Revelation)
 
 # Commits (enforced conventional commits)
 npm run commit       # Commitizen interactive prompt
@@ -44,24 +46,31 @@ Run a single test file: `npx vitest run src/path/to/file.test.tsx`
 
 - `(auth)/login` — Public auth pages, no layout
 - `(landing-pages)/king-of-kings` (EN) and `rei-dos-reis` (PT) — Marketing landing pages
-- `dashboard/` — Protected: plans, profile, readings
-- `bible-tracker/` — Protected: reading plan tracker
-- `Revelation/` — 26-chapter Revelation analysis (static content)
+- `(veni)/bible/**` — **Veni Bible Study**, the only app: reader (VBT + BSB), search, plans, `me` (library sync)
 - `nwayouth/` — Youth ministry section
 
-Routes under `/dashboard` and `/bible-tracker` are protected via middleware (`src/proxy.ts` → `src/auth.config.ts`). Unauthenticated users are redirected to `/login?callbackUrl=...`.
+Veni is open to read without an account. Signing in (optional) syncs bookmarks, notes and plan progress. There are no protected page routes; `/api/v1/me/*` checks the session itself.
+The old Bible Tracker (`/dashboard`, `/bible-tracker`) and Revelation study (`/Revelation`) were removed (git tag `archive/old-app-2026-12`); `next.config.ts` redirects them to `/bible`.
+
+### Reading plans
+
+Exactly two plans (slugs in `src/features/library/types.ts`):
+
+- `bible-in-a-year` — **calendar** plan, day 1–365 from the device's date. Rows in `Plan`/`DailyReading`, seeded from `scripts/en-bible.csv` by `db:seed-plans`. Revelation is read in VBT, every other book in BSB.
+- `revelation-study` — **sequential** plan, 42 sessions at the reader's pace. The commentary (provisional, from _The Fifth Gospel_) is one JSON file, `content/plans/revelation-bible-study.en.json`, validated by `src/features/plans/study-plan.ts` and read on the server by `src/server/plans/study.ts`. Not in the database.
+
+Progress is stored per plan slug (`PlanProgress`), on the device and, when signed in, synced. Old slugs (`bible`) are mapped, and removed plans (`prophetic`, `classic`) dropped, on load.
 
 ### Authentication
 
 NextAuth v5 beta with Credentials provider (email/password via bcryptjs) and Prisma Adapter. JWT session strategy.
 
 - `src/auth.ts` — Main config with Credentials provider (requires DB access)
-- `src/auth.config.ts` — Edge-compatible config for middleware use only
-- `src/proxy.ts` — Middleware export
+- `src/auth.config.ts` — Edge-compatible config (no middleware is mounted: nothing is gated by route)
 
 ### Database (Prisma + Neon PostgreSQL)
 
-Key models: `User` (extended with profile fields + `selectedPlanId`), `Plan`, `DailyReading` (365 entries per plan), `UserProgress`. Standard NextAuth models (`Account`, `Session`, `VerificationToken`) plus `Authenticator` for WebAuthn (prepared but inactive).
+Key models: `User` (`selectedPlan` slug), `Plan`, `DailyReading` (365 entries), `PlanProgress`, Bible content (`BibleVersion`/`Chapter`/`Verse`), library (`Bookmark`, `Highlight`, `PersonalNote`, `ReadingHistory`). Standard NextAuth models (`Account`, `Session`, `VerificationToken`) plus `Authenticator` for WebAuthn (prepared but inactive).
 
 Always run `db:generate` after schema changes. Migrations are in `prisma/migrations/`.
 
@@ -70,7 +79,6 @@ Always run `db:generate` after schema changes. Migrations are in `prisma/migrati
 Manual context-based implementation — no routing-level i18n library.
 
 - Translations: `src/locales/en.json` and `src/locales/br.json`
-- Revelation-specific: `src/locales/revelation/`
 - `LanguageContext` in `src/context/` manages language state globally
 - `LanguageProvider` wraps the root layout
 - User language preference persisted in `User.preferredLanguage`
@@ -79,12 +87,11 @@ Manual context-based implementation — no routing-level i18n library.
 
 - `src/components/ui/` — Shadcn/Radix UI primitives
 - `src/components/home/` — Landing page sections
-- `src/components/bible-tracker/` — Reading plan feature components
-- `src/components/dashboard/` — Dashboard views
+- `src/components/veni/` — Veni Bible Study UI (`plans/` has the plan views)
 
 ### Server Actions
 
-Mutations use Next.js Server Actions (not API routes). Action files colocated with page directories (e.g., `src/app/dashboard/profile/actions.ts`).
+Mutations use Next.js Server Actions (not API routes). Action files colocated with page directories (e.g., `src/app/(auth)/login/actions.ts`).
 
 ### Testing
 

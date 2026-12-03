@@ -14,7 +14,9 @@ export const authConfig = {
       request: { nextUrl: URL };
     }) {
       const isLoggedIn = !!auth?.user;
-      const protectedPrefixes = ["/dashboard", "/bible-tracker"];
+      // Veni (/bible) is open to read without an account. Synced data is
+      // protected where it is served: /api/v1/me/* checks the session itself.
+      const protectedPrefixes: string[] = [];
       const isProtected = protectedPrefixes.some((p) =>
         nextUrl.pathname.startsWith(p)
       );

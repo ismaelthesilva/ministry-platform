@@ -8,6 +8,7 @@ import {
 import { tokensToCss } from "@/features/design/tokens";
 import { ENABLED_LANGS } from "@/features/bible";
 import { Nav } from "@/components/veni/Nav";
+import { VeniFooter } from "@/components/veni/VeniFooter";
 import { LibrarySync } from "@/components/veni/LibrarySync";
 import { sessionUserId } from "@/server/user/http";
 import {
@@ -74,7 +75,10 @@ export default async function VeniLayout({
       <style>{tokensToCss()}</style>
       <LibrarySync userId={userId} />
       <Nav defaultLang={lang} />
-      <div className="veni-content">{children}</div>
+      <div className="veni-content">
+        {children}
+        <VeniFooter />
+      </div>
     </div>
   );
 }
