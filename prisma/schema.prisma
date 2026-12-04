@@ -20,13 +20,31 @@ model User {
   // Bible Tracker fields
   country           String?
   phone             String?
-  gender            String?   // "male", "female", or custom
-  religion          String?
-  age               Int?
-  favBook           String?   // Favorite Bible book
-  favVerse          String?   // Favorite Bible verse
+  gender            String?   // "female" | "male" | "prefer-not-to-say"
+  birthYear         Int?      // age is computed; a stored age goes stale
+  favBook           String?   // Favorite Bible book id ("JHN")
+  favVerse          String?   // Favorite verse reference ("John 3:16")
   selectedPlan      String?   // Veni plan slug: "bible-in-a-year" | "revelation-study"
   preferredLanguage String    @default("br") // "br" or "en"
+
+  // Veni member profile. All optional. faithBackground is sensitive personal
+  // data (GDPR Art. 9, LGPD, NZ Privacy Act): never log it, never export it
+  // with the marketing contacts, never show it to other members.
+  faithBackground    String?   // see src/features/profile/options.ts
+  denomination       String?   // free text, max 80
+  howHeard           String?   // see src/features/profile/options.ts
+  marketingConsent   Boolean   @default(false)
+  marketingConsentAt DateTime? // when it was granted, or withdrawn
+  consentVersion     String?   // privacy text version accepted
+  termsAcceptedAt    DateTime?
+  ageConfirmedAt     DateTime?
+  profileUpdatedAt   DateTime?
+
+  // Premium. Informational until payments exist; see src/features/access.
+  tier              Tier      @default(FREE)
+  premiumUntil      DateTime?
+  premiumSource     String?   // "launch" | "paid" | "gift"
+  premiumInterest   Boolean   @default(false)
   
   // Relations
   accounts          Account[]
@@ -43,6 +61,11 @@ model User {
 
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
+}
+
+enum Tier {
+  FREE
+  PREMIUM
 }
 
 model Account {

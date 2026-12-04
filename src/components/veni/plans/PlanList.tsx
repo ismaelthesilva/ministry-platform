@@ -4,7 +4,7 @@ import { ArrowRight } from "lucide-react";
 import type { Lang } from "@/features/bible";
 import type { PlanSummary } from "@/server/plans/schemas";
 import { useDeviceState } from "../libraryStore";
-import { getStrings } from "../strings";
+import { account, getStrings } from "../strings";
 
 export function PlanList({
   plans,
@@ -29,7 +29,14 @@ export function PlanList({
             >
               <span>
                 {current && <small>{t.yourPlan}</small>}
-                <strong>{p.title}</strong>
+                <strong>
+                  {p.title}
+                  {p.slug === "revelation-study" && (
+                    <small className="veni-badge">
+                      {account.premiumLabelOnCard}
+                    </small>
+                  )}
+                </strong>
                 {p.description && <span>{p.description}</span>}
                 {done > 0 && (
                   <small>

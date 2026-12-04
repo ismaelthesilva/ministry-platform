@@ -84,3 +84,41 @@ export function sessionsByPart(plan: StudyPlan) {
     sessions: plan.sessions.filter((s) => s.part === part.number),
   }));
 }
+
+/**
+ * What anyone may see: titles, passages and parts. No commentary text. This is
+ * the only shape of the plan that leaves the server for a locked member.
+ */
+export type StudyOutlineSession = Omit<StudySession, "blocks" | "notes">;
+export type StudyOutline = Omit<StudyPlan, "introduction" | "sessions"> & {
+  sessions: StudyOutlineSession[];
+};
+
+export function outlineOf(plan: StudyPlan): StudyOutline {
+  // Name the fields that stay, so a new commentary field can never leak by default.
+  const { introduction: _i, sessions, ...rest } = plan;
+  void _i;
+  return {
+    ...rest,
+    sessions: sessions.map((s) => ({
+      number: s.number,
+      part: s.part,
+      title: s.title,
+      subtitle: s.subtitle,
+      passage: s.passage,
+      estimatedMinutes: s.estimatedMinutes,
+    })),
+  };
+}
+
+/** The first paragraph of a session: the teaser a locked member sees. */
+export function teaserOf(session: Pick<StudySession, "blocks">): string | null {
+  return session.blocks.find((b) => b.type === "paragraph")?.text ?? null;
+}
+
+export function outlineSessionsByPart(plan: StudyOutline) {
+  return plan.parts.map((part) => ({
+    part,
+    sessions: plan.sessions.filter((s) => s.part === part.number),
+  }));
+}

@@ -319,3 +319,53 @@ const en: Strings = {
 };
 
 export const getStrings = (lang: Lang): Strings => (lang === "en" ? en : pt);
+
+/**
+ * Account, profile and Premium copy. English only for now (the app is signed-in
+ * English; Portuguese comes with the Portuguese release), so it lives apart
+ * from the pt/en tables above.
+ */
+/** The one place the visible word for the paid tier is set. */
+export const premiumLabel = "Premium";
+
+export const account = {
+  ageTermsLabel:
+    "I am 13 or older, or I am a parent or guardian creating this account, and I accept the Terms and Privacy Policy",
+  ageTermsError:
+    "Please confirm you are 13 or older (or a parent or guardian) and accept the Terms and Privacy Policy.",
+  welcomeTitle: "Welcome.",
+  welcomeBody: "Tell us a little about you (optional).",
+  welcomeProfile: "Add my details",
+  welcomeLater: "Not now",
+  profile: "Profile",
+  editProfile: "Edit profile",
+  signedInEmail: (email: string) => email,
+
+  launchBadge: `${premiumLabel} · free during launch`,
+  premiumLabelOnCard: premiumLabel,
+  notesFreeDuringLaunch: "The study notes are free during the launch period.",
+  notesArePremium: `Study notes are part of ${premiumLabel}.`,
+  lockedTitle: `The study notes are part of ${premiumLabel}.`,
+  lockedBody:
+    "The passage is free for everyone. Here is how this session begins:",
+  interestButton: `Tell me when ${premiumLabel} opens`,
+  interestDone: `Thank you. We will email you when ${premiumLabel} opens.`,
+  interestError: "Something went wrong. Please try again.",
+  backToPlan: "Back to the plan",
+
+  sensitiveNote:
+    "Optional. Helps me understand who Veni serves. Never shown to other members and never sold.",
+  phoneNote: "Optional. Only used if you agree to be contacted below.",
+  marketingConsent:
+    "I agree to receive occasional emails and messages about Veni, studies, books and products from Ismael Silva. I can withdraw any time.",
+  saved: "Saved",
+  save: "Save profile",
+  saving: "Saving…",
+  exportData: "Download my data",
+  exportNote:
+    "A JSON file with your profile, bookmarks, highlights, notes, history and plan progress.",
+  deleteTitle: "Delete my account",
+  deleteNote:
+    "This permanently deletes your profile and all your saved bookmarks, highlights, notes and progress. It cannot be undone. Type your email to confirm.",
+  deleteButton: "Delete my account",
+};

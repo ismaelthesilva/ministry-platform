@@ -8,7 +8,7 @@ import type { VerseRange } from "@/features/library/types";
 import { signOutOfVeni } from "@/server/veni/actions";
 import { clearDevice, flush, readState, useDeviceState } from "../libraryStore";
 import { BookmarksList } from "../HomeSections";
-import { getStrings } from "../strings";
+import { account as acct, getStrings } from "../strings";
 
 const verses = (r: VerseRange) =>
   Array.from(
@@ -21,8 +21,7 @@ export function MeView({
   account,
 }: {
   lang: Lang;
-  /** Name or email when signed in. */
-  account: string | null;
+  account: { name: string; email: string };
 }) {
   const t = getStrings(lang);
   const router = useRouter();
@@ -84,53 +83,44 @@ export function MeView({
       </header>
 
       <section className="veni-account">
-        {account === null ? (
-          <>
-            <p>{t.guestIntro}</p>
-            <Link href="/login?callbackUrl=/bible/me" className="veni-button">
-              {t.signInOnly}
-            </Link>{" "}
-            <Link
-              href="/login?mode=register&callbackUrl=/bible/me"
-              className="veni-button"
-            >
-              {t.createAccount}
-            </Link>
-          </>
-        ) : (
-          <>
-            <p>
-              <strong>{t.signedInAs(account)}</strong>
-              {ready && owner && (
-                <span className="veni-muted" role="status">
-                  {outbox.length ? t.pendingSync(outbox.length) : t.synced}
-                </span>
-              )}
-            </p>
-            {leaving === "confirm" ? (
-              <>
-                <p role="alert">{t.signOutPending(outbox.length)}</p>
-                <button className="veni-button" onClick={() => signOut(true)}>
-                  {t.signOutAnyway}
-                </button>
-                <button
-                  className="veni-link-btn"
-                  onClick={() => setLeaving("idle")}
-                >
-                  {t.cancel}
-                </button>
-              </>
-            ) : (
-              <button
-                className="veni-button"
-                disabled={leaving === "busy"}
-                onClick={() => signOut(false)}
-              >
-                {t.signOut}
-              </button>
+        <>
+          <p>
+            <strong>{account.name || account.email}</strong>
+            {account.name && (
+              <span className="veni-muted">{account.email}</span>
             )}
-          </>
-        )}
+            {ready && owner && (
+              <span className="veni-muted" role="status">
+                {outbox.length ? t.pendingSync(outbox.length) : t.synced}
+              </span>
+            )}
+          </p>
+          <Link href="/bible/me/profile" className="veni-button">
+            {acct.editProfile}
+          </Link>{" "}
+          {leaving === "confirm" ? (
+            <>
+              <p role="alert">{t.signOutPending(outbox.length)}</p>
+              <button className="veni-button" onClick={() => signOut(true)}>
+                {t.signOutAnyway}
+              </button>
+              <button
+                className="veni-link-btn"
+                onClick={() => setLeaving("idle")}
+              >
+                {t.cancel}
+              </button>
+            </>
+          ) : (
+            <button
+              className="veni-button"
+              disabled={leaving === "busy"}
+              onClick={() => signOut(false)}
+            >
+              {t.signOut}
+            </button>
+          )}
+        </>
       </section>
 
       <BookmarksList lang={lang} />

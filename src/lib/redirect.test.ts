@@ -20,3 +20,23 @@ describe("afterSignIn", () => {
     expect(afterSignIn(value)).toBe("/bible");
   });
 });
+
+describe("afterSignIn with the sign-up redirect", () => {
+  it("keeps a query string so a search or link survives sign-up", () => {
+    expect(afterSignIn("/bible/search?q=love")).toBe("/bible/search?q=love");
+    expect(afterSignIn("/bible/en/john/3?v=16&x=1")).toBe(
+      "/bible/en/john/3?v=16&x=1"
+    );
+  });
+
+  it.each([
+    "/bible?next=https://evil.example",
+    "/bible?a=<script>",
+    "/bible?a=b#frag",
+    "/bible/../x?q=1",
+    "/bible?q=..",
+    "/login?callbackUrl=/bible",
+  ])("still rejects %s", (value) => {
+    expect(afterSignIn(value)).toBe("/bible");
+  });
+});
