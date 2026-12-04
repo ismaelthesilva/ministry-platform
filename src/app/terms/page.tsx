@@ -43,7 +43,10 @@ export default function TermsPage() {
             written.
           </p>
           <ul>
-            <li>You must be at least 16 years old to create an account.</li>
+            <li>
+              You must be 13 or older to create an account, or be a parent or
+              guardian creating it for a child.
+            </li>
             <li>
               The Bible text in Veni is free to read. Some study features may
               become part of a paid plan; if so, you will be told first.

@@ -3,13 +3,17 @@
  *
  *   npm run db:export-contacts -- --confirm > contacts.csv
  *
- * Only members with marketingConsent = true. Only four columns: email,
+ * Only members with marketingConsent = true who are not under 18 (by birth year). Only four columns: email,
  * firstName, country, marketingConsentAt. Faith background and every other
  * profile field are never exported here. Refuses to run without --confirm.
  */
 import "dotenv/config";
 import prisma from "@/lib/prisma";
-import { contactsCsv } from "@/features/profile/contacts";
+import {
+  contactsCsv,
+  contactsWhere,
+  isContactable,
+} from "@/features/profile/contacts";
 
 async function main() {
   if (!process.argv.includes("--confirm")) {
@@ -18,9 +22,11 @@ async function main() {
     );
     process.exit(1);
   }
-  const rows = await prisma.user.findMany({
-    where: { marketingConsent: true, email: { not: null } },
+  const now = new Date();
+  const found = await prisma.user.findMany({
+    where: contactsWhere(now),
     select: {
+      birthYear: true,
       email: true,
       firstName: true,
       country: true,
@@ -28,6 +34,8 @@ async function main() {
     },
     orderBy: { marketingConsentAt: "asc" },
   });
+  // Second check in code, so the rule holds even if the query changes.
+  const rows = found.filter((r) => isContactable(r.birthYear, now));
   process.stdout.write(contactsCsv(rows));
   console.error(`Exported ${rows.length} contact(s).`);
 }

@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { afterSignIn } from "@/lib/redirect";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { CONSENT_VERSION } from "@/features/profile/options";
+import { account } from "@/components/veni/strings";
 
 const TOO_MANY = (sec: number) =>
   `Too many attempts. Please try again in ${Math.ceil(sec / 60)} minute(s).`;
@@ -65,10 +66,7 @@ export async function registerAccount(
     return { error: "Password must be at least 8 characters." };
   }
   if (formData.get("terms") !== "on") {
-    return {
-      error:
-        "Please confirm you are at least 16 and accept the Terms and Privacy Policy.",
-    };
+    return { error: account.ageTermsError };
   }
 
   // Stopgap limiter (see src/lib/rate-limit.ts): per IP, and per IP + email.

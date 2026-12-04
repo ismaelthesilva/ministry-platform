@@ -18,7 +18,7 @@ export const HOW_HEARD = [
 export const GENDERS = ["female", "male", "prefer-not-to-say"] as const;
 
 /** Version of the privacy text a member accepted. Bump it when the text changes. */
-export const CONSENT_VERSION = "2026-12";
+export const CONSENT_VERSION = "2026-12-04";
 
 /** ISO 3166-1 alpha-2 codes. */
 export const COUNTRY_CODES: readonly string[] = (

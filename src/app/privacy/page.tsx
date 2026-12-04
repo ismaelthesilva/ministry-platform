@@ -94,9 +94,10 @@ export default function PrivacyPage() {
             <p>
               Veni Bible Study needs a free account. To create one you give your
               name, email address and a password (stored only as a hash), and
-              you confirm that you are at least 16 and accept our Terms and this
-              Privacy Policy. We record when you did so and which version of
-              this policy you accepted.
+              you confirm that you are 13 or older (or a parent or guardian
+              creating the account) and accept our Terms and this Privacy
+              Policy. We record when you did so and which version of this policy
+              you accepted.
             </p>
             <Subsection title="Optional profile details">
               <p>
@@ -131,7 +132,8 @@ export default function PrivacyPage() {
                   only if you tick the consent box on your Profile page
                 </strong>
                 . You can withdraw consent there at any time. We record when you
-                agreed or withdrew.
+                agreed or withdrew. We do not send marketing to members whose
+                birth year shows they are under 18.
               </p>
             </Subsection>
             <Subsection title="Keeping and deleting your data">

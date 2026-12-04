@@ -67,7 +67,7 @@ describe("saveProfile consent timestamps", () => {
     expect(data).toMatchObject({
       marketingConsent: true,
       marketingConsentAt: now,
-      consentVersion: "2026-12",
+      consentVersion: "2026-12-04",
       profileUpdatedAt: now,
     });
   });

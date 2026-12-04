@@ -46,7 +46,7 @@ export function profileSchema(now: Date = new Date()) {
         .number()
         .int()
         .min(year - 110, "Please check your birth year.")
-        .max(year - 16, "Veni is for readers 16 and older.")
+        .max(year - 13, "Veni is for readers 13 and older.")
     ),
     phone: optional(
       z.string().transform((v, ctx) => {

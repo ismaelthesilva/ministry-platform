@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { consentChange } from "./consent";
-import { CONTACT_COLUMNS, contactsCsv, csvCell } from "./contacts";
+import {
+  CONTACT_COLUMNS,
+  contactsCsv,
+  contactsWhere,
+  csvCell,
+  isContactable,
+} from "./contacts";
 import { normalizePhone, profileSchema } from "./schema";
 
 const now = new Date("2026-12-04T12:00:00Z");
@@ -60,10 +66,10 @@ describe("profile schema", () => {
     expect(errorsOf({ country: "ZZ" })).toEqual(["country"]);
   });
 
-  it("limits birth year to 16-110 years ago", () => {
+  it("limits birth year to 13-110 years ago", () => {
     expect(errorsOf({ birthYear: "1990" })).toEqual([]);
-    expect(errorsOf({ birthYear: "2010" })).toEqual([]); // 16 this year
-    expect(errorsOf({ birthYear: "2011" })).toEqual(["birthYear"]); // 15
+    expect(errorsOf({ birthYear: "2013" })).toEqual([]); // 13 this year
+    expect(errorsOf({ birthYear: "2014" })).toEqual(["birthYear"]); // 12
     expect(errorsOf({ birthYear: "1915" })).toEqual(["birthYear"]); // 111
     expect(errorsOf({ birthYear: "abc" })).toEqual(["birthYear"]);
   });
@@ -163,6 +169,23 @@ describe("contacts export", () => {
   it("quotes cells and defuses formulas", () => {
     expect(csvCell('Smith, "Jo"')).toBe('"Smith, ""Jo"""');
     expect(csvCell("=HYPERLINK(1)")).toBe("'=HYPERLINK(1)");
+  });
+});
+
+describe("contacts: members under 18", () => {
+  it("are excluded even with consent; unknown age is not", () => {
+    expect(isContactable(2008, now)).toBe(false); // may still be 17 in 2026
+    expect(isContactable(2013, now)).toBe(false);
+    expect(isContactable(2007, now)).toBe(true); // 18 or 19 all year
+    expect(isContactable(1980, now)).toBe(true);
+    expect(isContactable(null, now)).toBe(true);
+  });
+  it("builds a query that requires consent and filters by birth year", () => {
+    expect(contactsWhere(now)).toEqual({
+      marketingConsent: true,
+      email: { not: null },
+      OR: [{ birthYear: null }, { birthYear: { lte: 2007 } }],
+    });
   });
 });
 

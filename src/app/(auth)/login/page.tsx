@@ -215,7 +215,8 @@ export default function LoginPage() {
                   htmlFor="terms"
                   className="text-sm font-normal leading-snug"
                 >
-                  I am at least 16 years old and I accept the{" "}
+                  I am 13 or older, or I am a parent or guardian creating this
+                  account, and I accept the{" "}
                   <Link href="/terms" target="_blank" className="underline">
                     Terms
                   </Link>{" "}

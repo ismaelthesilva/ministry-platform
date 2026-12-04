@@ -329,6 +329,10 @@ export const getStrings = (lang: Lang): Strings => (lang === "en" ? en : pt);
 export const premiumLabel = "Premium";
 
 export const account = {
+  ageTermsLabel:
+    "I am 13 or older, or I am a parent or guardian creating this account, and I accept the Terms and Privacy Policy",
+  ageTermsError:
+    "Please confirm you are 13 or older (or a parent or guardian) and accept the Terms and Privacy Policy.",
   welcomeTitle: "Welcome.",
   welcomeBody: "Tell us a little about you (optional).",
   welcomeProfile: "Add my details",
