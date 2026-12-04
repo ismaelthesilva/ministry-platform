@@ -1,5 +1,8 @@
+import { decideAccess } from "@/lib/route-access";
+
 // Edge-compatible config — no PrismaAdapter, no Node.js-only modules.
-// Used by middleware to verify the JWT session without hitting the DB.
+// Used by the proxy (src/proxy.ts) to verify the JWT session without hitting
+// the DB. Which paths need an account is decided in src/lib/route-access.ts.
 export const authConfig = {
   pages: {
     signIn: "/login",
@@ -13,17 +16,19 @@ export const authConfig = {
       auth: { user?: unknown } | null;
       request: { nextUrl: URL };
     }) {
-      const isLoggedIn = !!auth?.user;
-      // Veni (/bible) is open to read without an account. Synced data is
-      // protected where it is served: /api/v1/me/* checks the session itself.
-      const protectedPrefixes: string[] = [];
-      const isProtected = protectedPrefixes.some((p) =>
-        nextUrl.pathname.startsWith(p)
+      const decision = decideAccess(
+        nextUrl.pathname,
+        nextUrl.search,
+        !!auth?.user
       );
-      if (isProtected && !isLoggedIn) {
-        const loginUrl = new URL("/login", nextUrl.origin);
-        loginUrl.searchParams.set("callbackUrl", nextUrl.href);
-        return Response.redirect(loginUrl);
+      if (decision.type === "unauthorized") {
+        return Response.json(
+          { error: "Sign in to continue." },
+          { status: 401, headers: { "Cache-Control": "private, no-store" } }
+        );
+      }
+      if (decision.type === "redirect") {
+        return Response.redirect(new URL(decision.to, nextUrl.origin));
       }
       return true;
     },

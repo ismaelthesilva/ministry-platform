@@ -4,7 +4,13 @@ import { signIn } from "@/auth";
 import { redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { hash } from "bcryptjs";
+import { headers } from "next/headers";
 import { afterSignIn } from "@/lib/redirect";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { CONSENT_VERSION } from "@/features/profile/options";
+
+const TOO_MANY = (sec: number) =>
+  `Too many attempts. Please try again in ${Math.ceil(sec / 60)} minute(s).`;
 
 export async function loginWithCredentials(
   prevState: { error?: string } | undefined,
@@ -16,6 +22,14 @@ export async function loginWithCredentials(
   if (!email || !password) {
     return { error: "Email and password are required." };
   }
+
+  // Stopgap limiter (see src/lib/rate-limit.ts): 8 tries per IP + email / 15 min.
+  const limit = rateLimit(
+    `login:${clientIp(await headers())}:${email.trim().toLowerCase()}`,
+    8,
+    15 * 60_000
+  );
+  if (!limit.ok) return { error: TOO_MANY(limit.retryAfterSec) };
 
   try {
     await signIn("credentials", { email, password, redirect: false });
@@ -40,9 +54,8 @@ export async function registerAccount(
   const name = (formData.get("name") as string)?.trim();
   const email = (formData.get("email") as string)?.trim().toLowerCase();
   const password = formData.get("password") as string;
-  const confirm = formData.get("confirm") as string;
 
-  if (!name || !email || !password || !confirm) {
+  if (!name || !email || !password) {
     return { error: "All fields are required." };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -51,8 +64,21 @@ export async function registerAccount(
   if (password.length < 8) {
     return { error: "Password must be at least 8 characters." };
   }
-  if (password !== confirm) {
-    return { error: "Passwords do not match." };
+  if (formData.get("terms") !== "on") {
+    return {
+      error:
+        "Please confirm you are at least 16 and accept the Terms and Privacy Policy.",
+    };
+  }
+
+  // Stopgap limiter (see src/lib/rate-limit.ts): per IP, and per IP + email.
+  const ip = clientIp(await headers());
+  const byIp = rateLimit(`register:${ip}`, 10, 60 * 60_000);
+  const byEmail = rateLimit(`register:${ip}:${email}`, 5, 60 * 60_000);
+  if (!byIp.ok || !byEmail.ok) {
+    return {
+      error: TOO_MANY(Math.max(byIp.retryAfterSec, byEmail.retryAfterSec)),
+    };
   }
 
   const existing = await prisma.user.findUnique({ where: { email } });
@@ -61,12 +87,22 @@ export async function registerAccount(
   }
 
   const passwordHash = await hash(password, 12);
+  const now = new Date();
   await prisma.user.create({
-    data: { name, email, passwordHash },
+    data: {
+      name,
+      email,
+      passwordHash,
+      termsAcceptedAt: now,
+      ageConfirmedAt: now,
+      consentVersion: CONSENT_VERSION,
+    },
+    select: { id: true },
   });
 
   await signIn("credentials", { email, password, redirect: false });
-  redirect(afterSignIn(formData.get("callbackUrl")));
+  // New members land on the home page, which invites them to add details.
+  redirect("/bible?welcome=1");
 }
 
 // Kept for future re-activation (requires enabling Resend provider in auth.ts first).

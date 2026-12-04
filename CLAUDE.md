@@ -31,6 +31,8 @@ npm run db:studio    # Open Prisma GUI
 npm run db:seed-plans    # Seed the Bible in a Year plan (safe to re-run)
 npm run db:import-vbt    # Import VBT (Revelation); add -- --publish to publish
 npm run db:import-bsb    # Import BSB (all books except Revelation)
+npm run db:set-tier -- --email x@y.z --tier premium --until 2027-12-31 --source gift   # grant Premium by hand
+npm run db:export-contacts -- --confirm > contacts.csv   # consented contacts only (4 columns)
 
 # Commits (enforced conventional commits)
 npm run commit       # Commitizen interactive prompt
@@ -49,8 +51,14 @@ Run a single test file: `npx vitest run src/path/to/file.test.tsx`
 - `(veni)/bible/**` — **Veni Bible Study**, the only app: reader (VBT + BSB), search, plans, `me` (library sync)
 - `nwayouth/` — Youth ministry section
 
-Veni is open to read without an account. Signing in (optional) syncs bookmarks, notes and plan progress. There are no protected page routes; `/api/v1/me/*` checks the session itself.
+**Veni requires a free account.** `src/proxy.ts` (Next 16 proxy, edge-safe `auth`) protects `/bible/**` (redirect to `/login?mode=register&callbackUrl=…`) and `/api/v1/me/**` (401 JSON). Which paths are protected lives in `src/lib/route-access.ts` (pure, tested). Public: `/`, `/venibible/**`, `/privacy`, `/terms`, `/about`, `/contact`, `/login`, password pages, sitemap. The device-first library still works: data saved before sign-up merges into the new account. See `docs/VENI-ACCOUNTS.md`.
 The old Bible Tracker (`/dashboard`, `/bible-tracker`) and Revelation study (`/Revelation`) were removed (git tag `archive/old-app-2026-12`); `next.config.ts` redirects them to `/bible`.
+
+### Member profile and Premium
+
+- Profile page `/bible/me/profile` (all fields optional except name). Pure options and Zod schema in `src/features/profile/`; DB access in `src/server/profile/service.ts`; server actions in `src/app/(veni)/bible/me/profile/actions.ts`. **Faith background is sensitive data**: never log it, never export it with contacts, select only needed columns, always use the session's user id. `CONSENT_VERSION` (`src/features/profile/options.ts`) must be bumped when the privacy text changes.
+- Export (`/api/v1/me/export`) and account deletion (all relations to `User` cascade; a test enforces it).
+- **Access model** in `src/features/access/` (pure): `FEATURE_TIER`, `launchAccessActive`, `canAccess`, `accessState`. The Revelation commentary is Premium but free during launch: env `PREMIUM_FREE_UNTIL` (unset = off, `forever`, or an ISO date). Enforcement is server-side only: `getStudySessionContent(n, access)` in `src/server/plans/study.ts` returns blocks/notes only when unlocked (locked = header + first-paragraph teaser). The visible word is `premiumLabel` in `src/components/veni/strings.ts`. No payments yet.
 
 ### Reading plans
 
@@ -105,6 +113,7 @@ AUTH_SECRET=           # Generate: openssl rand -base64 32
 AUTH_RESEND_KEY=       # Resend API key
 RESEND_VERIFICATION_EMAILS=
 EMAIL_FROM=
+PREMIUM_FREE_UNTIL=    # Optional: "forever" or an ISO date (2027-06-30). Unset = Premium features locked for free members
 AUTH_URL=              # http://localhost:3000 for dev
 AUTH_TRUST_HOST=true   # For local dev
 NEXT_PUBLIC_SITE_URL=  # Optional, defaults to localhost:3000

@@ -18,6 +18,7 @@ import { BookmarksList, ContinueReading } from "@/components/veni/HomeSections";
 import { HomeLibrary } from "@/components/veni/library/HomeLibrary";
 import type { LibraryBook } from "@/components/veni/library/types";
 import { Settings } from "@/components/veni/Settings";
+import { WelcomeCard } from "@/components/veni/WelcomeCard";
 
 export const dynamic = "force-dynamic";
 
@@ -68,6 +69,8 @@ export default async function BibleHome() {
             <Settings lang={lang} />
           </div>
         </header>
+
+        <WelcomeCard />
 
         <ContinueReading lang={lang} />
 

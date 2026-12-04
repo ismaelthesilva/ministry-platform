@@ -1,6 +1,7 @@
 import React from "react";
 import Navbar from "@/components/Navbar";
 import { DeveloperFooter as Footer } from "@/components/Footer";
+import { CONSENT_VERSION } from "@/features/profile/options";
 
 export const metadata = {
   title: "Privacy Policy — Ismael Silva",
@@ -8,7 +9,7 @@ export const metadata = {
     "Privacy Policy for ismaelsilva.com — how we collect, use, and protect your personal information.",
 };
 
-const LAST_UPDATED = "July 5, 2026";
+const LAST_UPDATED = "December 4, 2026";
 const SITE_NAME = "ismaelsilva.org";
 const CONTACT_EMAIL = "ministry@ismaelsilva.org";
 
@@ -73,6 +74,75 @@ export default function PrivacyPage() {
             our services. By using this site, you agree to the practices
             described in this policy.
           </p>
+
+          <p
+            style={{
+              marginBottom: "40px",
+              padding: "12px 16px",
+              border: "1px dashed #b8860b",
+              fontSize: "15px",
+            }}
+          >
+            <strong>Draft for legal review.</strong> The section on Veni Bible
+            Study accounts below is a working draft. It is not legal advice and
+            has not yet been reviewed by a lawyer. Version {CONSENT_VERSION}.
+          </p>
+
+          <Divider />
+
+          <Section title="Veni Bible Study accounts and profiles">
+            <p>
+              Veni Bible Study needs a free account. To create one you give your
+              name, email address and a password (stored only as a hash), and
+              you confirm that you are at least 16 and accept our Terms and this
+              Privacy Policy. We record when you did so and which version of
+              this policy you accepted.
+            </p>
+            <Subsection title="Optional profile details">
+              <p>
+                On your Profile page you may add: first and last name, country,
+                year of birth, phone number, gender, faith background,
+                denomination, favorite book and verse, and how you found Veni.
+                All of these are optional and none is needed to use the app.
+              </p>
+              <p>
+                <strong>
+                  Faith background and denomination are sensitive personal data
+                </strong>{" "}
+                (religious belief). We ask only so we can understand who Veni
+                serves. We never show them to other members, never sell them,
+                never include them in marketing contact lists, and you can
+                remove them at any time.
+              </p>
+            </Subsection>
+            <Subsection title="Your reading data">
+              <p>
+                Bookmarks, highlights, private notes, reading history and plan
+                progress are kept on your device and, because you are signed in,
+                synced to your account so they follow you between devices.
+              </p>
+            </Subsection>
+            <Subsection title="Email and messages">
+              <p>
+                We send you account emails (for example, a password reset). We
+                send occasional news, studies, books and product offers
+                <strong>
+                  {" "}
+                  only if you tick the consent box on your Profile page
+                </strong>
+                . You can withdraw consent there at any time. We record when you
+                agreed or withdrew.
+              </p>
+            </Subsection>
+            <Subsection title="Keeping and deleting your data">
+              <p>
+                We keep your account until you delete it. On your Profile page
+                you can download everything we hold about you (a JSON file) and
+                delete your account, which removes your profile and your reading
+                data. Questions: {CONTACT_EMAIL}.
+              </p>
+            </Subsection>
+          </Section>
 
           <Divider />
 

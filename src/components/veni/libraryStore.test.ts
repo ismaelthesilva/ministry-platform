@@ -33,7 +33,8 @@ function fakeServer() {
   return { server, fetchMock };
 }
 
-const verses = (lib: Library) => lib.bookmarks.map((b) => b.verseStart).sort();
+const verses = (lib: Library) =>
+  lib.bookmarks.map((b) => b.verseStart).sort((a, b) => a - b);
 
 // The shared setup stubs localStorage with no-ops; these tests need it to store.
 const stored = new Map<string, string>();
@@ -79,6 +80,15 @@ describe("library store", () => {
     expect(verses(server.library)).toEqual([1, 16]);
     expect(verses(readState().library)).toEqual([1, 16]);
     expect(readState().outbox).toEqual([]);
+  });
+
+  it("keeps what a visitor saved before creating a brand-new account", async () => {
+    const { server } = fakeServer(); // the new account starts empty
+    mutate(bookmark(3), bookmark(16));
+    await expect(connect("new-member")).resolves.toBe(true);
+    expect(verses(server.library)).toEqual([3, 16]);
+    expect(verses(readState().library)).toEqual([3, 16]);
+    expect(readState()).toMatchObject({ owner: "new-member", outbox: [] });
   });
 
   it("never uploads one account's data into another", async () => {

@@ -1973,3 +1973,119 @@
     display: none;
   }
 }
+
+/* Premium badge, upgrade card, welcome card, profile form */
+.veni .veni-badge {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid var(--v-border);
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--v-muted);
+  vertical-align: middle;
+}
+.veni-upgrade,
+.veni-welcome {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  align-items: flex-start;
+  margin: 1.25rem 0;
+  padding: 1rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-surface);
+}
+.veni-upgrade h2,
+.veni-upgrade p,
+.veni-welcome p {
+  margin: 0;
+}
+.veni-welcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+.veni-profile form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.veni-profile fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 1rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+}
+.veni-profile legend {
+  padding: 0 0.5rem;
+  font-weight: 600;
+}
+.veni-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.veni-field label {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.veni-field input,
+.veni-field select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  background: var(--v-bg);
+  font-size: 1rem; /* 16px: keeps iOS from zooming the page */
+}
+.veni-field small,
+.veni-check small {
+  color: var(--v-muted);
+}
+.veni-field-error {
+  color: #b42318;
+  font-size: 0.875rem;
+}
+.veni-check {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.veni-check input {
+  margin-top: 0.25rem;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.veni-draft-note {
+  padding: 0.75rem 1rem;
+  border: 1px dashed var(--v-border);
+  border-radius: var(--v-radius-md);
+  font-size: 0.875rem;
+}
+.veni-profile-data {
+  margin: 1.5rem 0 0;
+  padding: 1rem;
+  border: 1px solid var(--v-border);
+  border-radius: var(--v-radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+.veni-profile-data legend {
+  padding: 0 0.5rem;
+  font-weight: 600;
+}
+.veni-profile-data form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

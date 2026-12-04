@@ -25,6 +25,8 @@
     "db:generate": "prisma generate",
     "db:studio": "prisma studio",
     "db:push": "prisma db push",
+    "db:export-contacts": "tsx scripts/export-contacts.ts",
+    "db:set-tier": "tsx scripts/set-tier.ts",
     "db:seed-plans": "tsx scripts/seed-plans.ts",
     "db:verify-veni": "tsx scripts/verify-veni.ts",
     "db:import-vbt": "tsx scripts/import-vbt.ts",

@@ -9,9 +9,12 @@ import {
   type StudyBlock,
 } from "@/features/plans/study-plan";
 import { getChapter } from "@/server/bible/service";
-import { getStudySession } from "@/server/plans/study";
+import { getStudySessionContent } from "@/server/plans/study";
+import { commentaryAccess } from "@/server/access";
+import { sessionUserId } from "@/server/user/http";
+import { PremiumInterest } from "@/components/veni/plans/PremiumInterest";
 import { veniLang } from "@/server/veni/lang";
-import { getStrings } from "@/components/veni/strings";
+import { account, getStrings } from "@/components/veni/strings";
 import { RichText } from "@/components/veni/plans/RichText";
 import { SessionControls } from "@/components/veni/plans/SessionControls";
 
@@ -19,10 +22,13 @@ export const dynamic = "force-dynamic";
 
 type Params = { session: string };
 
-function load(raw: string) {
+/** The session header and, for members with access, the commentary. */
+async function load(raw: string) {
   const n = parseSessionNumber(raw);
-  const session = n ? getStudySession(n) : null;
-  return n && session ? { n, session } : null;
+  if (!n) return null;
+  const access = await commentaryAccess(await sessionUserId());
+  const content = getStudySessionContent(n, access);
+  return content ? { n, content } : null;
 }
 
 export async function generateMetadata({
@@ -30,11 +36,11 @@ export async function generateMetadata({
 }: {
   params: Promise<Params>;
 }): Promise<Metadata> {
-  const found = load((await params).session);
+  const found = await load((await params).session);
   if (!found) return {};
   return {
-    title: `${found.session.title} · Revelation Bible Study · Veni Bible Study`,
-    description: found.session.subtitle,
+    title: `${found.content.session.title} · Revelation Bible Study · Veni Bible Study`,
+    description: found.content.session.subtitle,
   };
 }
 
@@ -64,9 +70,10 @@ export default async function StudySessionPage({
 }: {
   params: Promise<Params>;
 }) {
-  const found = load((await params).session);
+  const found = await load((await params).session);
   if (!found) notFound();
-  const { n, session } = found;
+  const { n, content } = found;
+  const { session } = content;
   const lang = await veniLang();
   const t = getStrings(lang);
 
@@ -133,11 +140,30 @@ export default async function StudySessionPage({
         </p>
       </section>
 
-      <article className="veni-study-commentary">
-        {session.blocks.map((b, i) => (
-          <Block key={i} block={b} />
-        ))}
-      </article>
+      {content.access === "locked" ? (
+        <section className="veni-upgrade">
+          <h2>{account.lockedTitle}</h2>
+          <p className="veni-muted">{account.lockedBody}</p>
+          {content.teaser && <RichText as="p" text={content.teaser} />}
+          <PremiumInterest />
+          <Link href="/bible/plans/revelation-study" className="veni-link-btn">
+            {account.backToPlan}
+          </Link>
+        </section>
+      ) : (
+        <>
+          {content.access === "unlocked-launch" && (
+            <p>
+              <small className="veni-badge">{account.launchBadge}</small>
+            </p>
+          )}
+          <article className="veni-study-commentary">
+            {content.blocks.map((b, i) => (
+              <Block key={i} block={b} />
+            ))}
+          </article>
+        </>
+      )}
 
       <p className="veni-muted veni-study-attribution">
         {t.provisionalCommentary} · <em>{t.commentarySource}</em>{" "}

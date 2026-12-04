@@ -7,7 +7,7 @@ import {
   normalizePlanSlug,
   type PlanSlug,
 } from "@/features/library/types";
-import { getStudyPlan } from "./study";
+import { getStudyPlanOutline } from "./study";
 import type { PlanDetail, PlanSummary } from "./schemas";
 
 /** Release 1 is English only: plan rows are stored with language "en". */
@@ -36,7 +36,7 @@ export async function listPlans(): Promise<PlanSummary[]> {
     where: { slug: "bible-in-a-year", language: PLAN_LANGUAGE },
     select: { title: true, description: true },
   });
-  const study = getStudyPlan();
+  const study = getStudyPlanOutline();
   return [
     ...(year ? [summary("bible-in-a-year", year.title, year.description)] : []),
     summary("revelation-study", study.title, study.description),

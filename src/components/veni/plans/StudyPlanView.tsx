@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Check, ChevronLeft } from "lucide-react";
 import type { Lang } from "@/features/bible";
 import { mutate, useDeviceState } from "../libraryStore";
-import { getStrings } from "../strings";
+import { account, getStrings } from "../strings";
 
 export interface StudyGroupView {
   number: number;
@@ -19,11 +19,14 @@ export function StudyPlanView({
   title,
   description,
   groups,
+  notesLine,
 }: {
   lang: Lang;
   title: string;
   description: string;
   groups: StudyGroupView[];
+  /** What to say about the study notes; "none" for a Premium member. */
+  notesLine: "launch" | "premium" | "none";
 }) {
   const t = getStrings(lang);
   const { library, ready } = useDeviceState();
@@ -43,8 +46,18 @@ export function StudyPlanView({
       </Link>
       <header className="veni-page-head">
         <div>
-          <h1>{title}</h1>
+          <h1>
+            {title}{" "}
+            <small className="veni-badge">{account.premiumLabelOnCard}</small>
+          </h1>
           <p className="veni-muted">{description}</p>
+          {notesLine !== "none" && (
+            <p className="veni-muted">
+              {notesLine === "launch"
+                ? account.notesFreeDuringLaunch
+                : account.notesArePremium}
+            </p>
+          )}
           <p className="veni-muted">{t.sequentialNote}</p>
         </div>
       </header>

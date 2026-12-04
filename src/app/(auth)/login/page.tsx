@@ -52,6 +52,7 @@ function CallbackUrl() {
 
 export default function LoginPage() {
   const [mode, setMode] = useState<"login" | "register">("login");
+  const [showPassword, setShowPassword] = useState(false);
   // `/login?mode=register` opens on the sign-up form.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("mode") === "register")
@@ -95,12 +96,12 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm shadow-lg">
         <CardHeader className="space-y-1 pb-4">
           <CardTitle className="text-2xl font-bold text-center">
-            {mode === "login" ? "Sign in" : "Create account"}
+            {mode === "login" ? "Sign in" : "Create your free account"}
           </CardTitle>
           <CardDescription className="text-center">
             {mode === "login"
               ? "Enter your credentials to access the platform"
-              : "Fill in the details below to create your account"}
+              : "Free. No credit card. Your bookmarks, notes and progress follow you on every device."}
           </CardDescription>
         </CardHeader>
 
@@ -180,26 +181,50 @@ export default function LoginPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="reg-password">Password</Label>
-                <Input
-                  id="reg-password"
-                  type="password"
-                  name="password"
-                  placeholder="Min. 8 characters"
-                  autoComplete="new-password"
-                  required
-                />
+                <div className="relative">
+                  <Input
+                    id="reg-password"
+                    type={showPassword ? "text" : "password"}
+                    name="password"
+                    placeholder="Min. 8 characters"
+                    autoComplete="new-password"
+                    minLength={8}
+                    required
+                    className="pr-16"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-pressed={showPassword}
+                    className="absolute inset-y-0 right-0 px-3 text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    {showPassword ? "Hide" : "Show"}
+                  </button>
+                </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="confirm">Confirm password</Label>
-                <Input
-                  id="confirm"
-                  type="password"
-                  name="confirm"
-                  placeholder="••••••••"
-                  autoComplete="new-password"
+              <div className="flex items-start gap-2">
+                <input
+                  id="terms"
+                  type="checkbox"
+                  name="terms"
                   required
+                  className="mt-1 h-4 w-4"
                 />
+                <Label
+                  htmlFor="terms"
+                  className="text-sm font-normal leading-snug"
+                >
+                  I am at least 16 years old and I accept the{" "}
+                  <Link href="/terms" target="_blank" className="underline">
+                    Terms
+                  </Link>{" "}
+                  and{" "}
+                  <Link href="/privacy" target="_blank" className="underline">
+                    Privacy Policy
+                  </Link>
+                  .
+                </Label>
               </div>
 
               {error && (
@@ -244,8 +269,8 @@ export default function LoginPage() {
       </Card>
 
       <p className="mt-6 text-xs text-muted-foreground text-center max-w-xs">
-        An account is optional. It syncs your bookmarks, notes and reading
-        progress across devices.
+        Veni Bible Study needs a free account. It keeps your bookmarks, notes
+        and reading progress with you on every device.
       </p>
     </div>
   );
